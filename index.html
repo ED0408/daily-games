@@ -71,22 +71,21 @@
       -webkit-overflow-scrolling: touch; 
     }
 
-    /* ▼▼▼ 新增：強制顯示並美化拉桿 (Scrollbar) ▼▼▼ */
+    /* 強制顯示並美化拉桿 (Scrollbar) */
     #menu-container::-webkit-scrollbar {
-      width: 8px; /* 拉桿寬度 */
+      width: 8px;
     }
     #menu-container::-webkit-scrollbar-track {
-      background: #f1f5f9; /* 軌道背景色 */
+      background: #f1f5f9;
       border-radius: 4px;
     }
     #menu-container::-webkit-scrollbar-thumb {
-      background: #cbd5e1; /* 拉桿本體的顏色 */
+      background: #cbd5e1;
       border-radius: 4px;
     }
     #menu-container::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8; /* 滑鼠游標碰到拉桿時變深 */
+      background: #94a3b8;
     }
-    /* ▲▲▲ 新增結束 ▲▲▲ */
 
     /* 單元摺疊區塊 */
     .category-group {
@@ -94,7 +93,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      /* 防止內容被擠壓 */
       flex-shrink: 0; 
     }
     .category-header {
@@ -301,9 +299,17 @@
             <span>ch9b</span>
             <span class="tag-badge">國語</span>
           </button>
-          <!-- 增加 ch9c -->
           <button class="game-btn" onclick="loadGame(this, './ch9c.html', 'ch9c')">
             <span>ch9c</span>
+            <span class="tag-badge">國語</span>
+          </button>
+          <!-- 新增 ch10a, ch10b -->
+          <button class="game-btn" onclick="loadGame(this, './ch10a.html', 'ch10a')">
+            <span>ch10a</span>
+            <span class="tag-badge">國語</span>
+          </button>
+          <button class="game-btn" onclick="loadGame(this, './ch10b.html', 'ch10b')">
+            <span>ch10b</span>
             <span class="tag-badge">國語</span>
           </button>
         </div>
@@ -355,9 +361,13 @@
             <span>m8a</span>
             <span class="tag-badge">數學</span>
           </button>
-          <!-- 增加 m8b -->
           <button class="game-btn" onclick="loadGame(this, './m8b.html', 'm8b')">
             <span>m8b</span>
+            <span class="tag-badge">數學</span>
+          </button>
+          <!-- 新增 m8c -->
+          <button class="game-btn" onclick="loadGame(this, './m8c.html', 'm8c')">
+            <span>m8c</span>
             <span class="tag-badge">數學</span>
           </button>
         </div>
