@@ -95,7 +95,7 @@
 <header class="nav">
   <div class="logo" aria-hidden="true">★</div>
   <div class="name">五年級學習冒險島</div>
-  <div class="stars" id="navStars">★ 0 / 31</div>
+  <div class="stars" id="navStars">★ 0 / 33</div>
 </header>
 
 <section class="hero">
@@ -157,15 +157,15 @@ const ISLANDS = [
   { subject:"國語", icon:"⛰️", level:"LEVEL 10", title:"第 10 課《山中寄情》", desc:"生字成語與文章全篇挑戰", accent:"#3E7CB1", a:"#1B3550", b:"#0E1E30",
     games:[["ch10a","生字・成語"],["ch10b","文章全篇"]] },
   { subject:"國語", icon:"🐻", level:"LEVEL 11", title:"第 11 課《與達駭黑熊走入森林》", desc:"生字、語詞、成語與段落挑戰", accent:"#7C5CBF", a:"#322452", b:"#1B1430",
-    games:[["ch11a","生字・語詞・成語"],["ch11b","1–3 段"],["ch11c","4–6 段"]] },
+    games:[["ch11a","生字・語詞・成語"],["ch11b","1–3 段"],["ch11c","4–6 段"],["ch11d","7–8 段"]] },
   { subject:"數學", icon:"🍕", level:"LEVEL 06", title:"第 6 單元・異分母分數加減", desc:"分數加減大冒險與應用挑戰", accent:"#E8A13C", a:"#54401A", b:"#2E2210",
     games:[["m6a","加減大冒險"],["m6b","分數對決"],["m6c","分數減法"],["m6d","6-3 分數的應用"]] },
   { subject:"數學", icon:"🧮", level:"LEVEL 07", title:"第 7 單元・整數四則計算", desc:"連除、多步驟、平均與分配律", accent:"#2E9E6B", a:"#17452E", b:"#0C281A",
     games:[["m7a","7-1 連除的計算"],["m7b","7-2 多步驟計算"],["m7c","7-3 平均・7-4 分配律"],["m7d","7-5 簡化計算"]] },
   { subject:"數學", icon:"📐", level:"LEVEL 08", title:"第 8 單元・面積", desc:"三角形、梯形與面積公式應用", accent:"#3E7CB1", a:"#1B3550", b:"#0E1E30",
     games:[["m8a","綜合面積與高"],["m8b","8-2 三角形的面積"],["m8c","8-3 梯形的面積"],["m8d","8-4 面積公式的應用"]] },
-  { subject:"數學", icon:"⏰", level:"LEVEL 09", title:"第 9 單元・時間的乘除", desc:"時間的乘法與除法挑戰", accent:"#C75B8F", a:"#4A2438", b:"#2A1420",
-    games:[["m9a","9-1 時間的乘法"],["m9b","9-2 時間的除法"]] },
+  { subject:"數學", icon:"⏰", level:"LEVEL 09", title:"第 9 單元・時間的乘除", desc:"時間的乘法、除法與應用挑戰", accent:"#C75B8F", a:"#4A2438", b:"#2A1420",
+    games:[["m9a","9-1 時間的乘法"],["m9b","9-2 時間的除法"],["m9c","9-3 時間的應用"]] },
 ];
 
 const TOTAL = ISLANDS.reduce((n,i)=>n+i.games.length,0);
