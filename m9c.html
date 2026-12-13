@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>時間的應用｜國小數學【9-3 時間的應用・練習9】30關單人極速挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #050811;
+    }
+
+    .font-num {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.45);
+      border-color: #06b6d4;
+    }
+    .glow-gold {
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.7);
+    }
+    
+    @keyframes alertPulse {
+      0%, 100% { border-color: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.7); }
+      50% { border-color: #7f1d1d; box-shadow: 0 0 5px rgba(239, 68, 68, 0.2); }
+    }
+    .negative-score {
+      animation: alertPulse 1.2s infinite;
+      color: #f87171 !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.6);
+      border-radius: 4px;
+    }
+
+    *, *::before, *::after {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    canvas, .touch-btn, .interactive-zone {
+      touch-action: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      cursor: pointer;
+    }
+
+    .math-font {
+      font-family: 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body class="text-white flex flex-col h-screen w-screen relative select-none bg-slate-950">
+
+  <!-- ==================== 頂部 HUD 資訊列 (單人挑戰者・中控計時台・直達遊樂場) ==================== -->
+  <header class="h-[68px] sm:h-[74px] bg-slate-900/95 border-b border-slate-700/80 px-3 sm:px-6 flex items-center justify-between z-20 shrink-0 shadow-xl gap-2 sm:gap-4">
+    
+    <!-- 左側：挑戰者 HUD -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 flex items-center justify-center text-lg sm:text-xl shadow-md border border-cyan-400/50">🚀</div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-black text-cyan-400 text-xs sm:text-sm md:text-base tracking-wider">時間挑戰者</span>
+          <span class="text-[10px] bg-cyan-950 text-cyan-300 px-1.5 py-0.2 rounded border border-cyan-800 font-mono hidden md:inline">SOLO MODE</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-num mt-0.5">
+          <span id="p1-score-box" class="px-2 py-0.5 rounded-lg font-bold text-cyan-300 bg-slate-800 border border-cyan-700/60 transition-all text-xs sm:text-sm">
+            總分: <span id="p1-total">0</span>
+          </span>
+          <span class="text-slate-300 text-xs">答對: <b id="p1-acc" class="text-emerald-400">0/30</b></span>
+          <span class="text-amber-300 text-xs hidden sm:inline">連擊: <b id="p1-streak">0</b>🔥</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央：中控計時台 (上一題、進度、倒數、下一題) -->
+    <div class="flex items-center justify-center gap-2 sm:gap-3 flex-1 max-w-[540px]">
+      <button id="btn-prev-q" onclick="prevQuestion()" title="回到上一題 (快捷鍵: [ )" class="touch-btn flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-90 border-2 border-slate-600 text-slate-100 font-black shadow transition-all shrink-0">
+        <span class="text-sm sm:text-base">⏮️</span>
+        <span class="text-xs hidden md:inline">上一題</span>
+      </button>
+
+      <div class="flex flex-col items-center justify-center text-center flex-1 min-w-[115px]">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/60 tracking-wider hidden sm:inline" id="phase-badge">9-3 時間的應用</span>
+          <span class="text-xs sm:text-sm md:text-base font-black tracking-wider text-slate-100 font-num" id="round-indicator">ROUND 1 / 30</span>
+          <button id="sound-toggle" onclick="toggleMute()" class="text-xs text-slate-300 hover:text-white px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 active:scale-95" title="音效開關">🔊</button>
+        </div>
+        
+        <div class="w-full max-w-[240px] mt-1 flex items-center gap-1.5">
+          <div class="text-[11px] sm:text-xs font-num font-black text-slate-300 w-12 text-center" id="timer-text">30s</div>
+          <div class="flex-1 h-2 sm:h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full w-full transition-all duration-200"></div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-next-q" onclick="nextQuestion()" title="跳至下一題 (快捷鍵: ] )" class="touch-btn flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 active:scale-90 border-2 border-emerald-400 text-white font-black shadow-lg transition-all shrink-0">
+        <span class="text-xs hidden md:inline">下一題</span>
+        <span class="text-sm sm:text-base">⏭️</span>
+      </button>
+    </div>
+
+    <!-- 右側：每10題遊樂場直達捷徑 (電腦 & iPad 橫屏皆可點) -->
+    <div class="hidden sm:flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700 shrink-0">
+      <span class="text-[11px] text-amber-300 font-bold hidden lg:inline">🎮獎勵關:</span>
+      <button onclick="startMiniGameShooting()" class="text-[11px] bg-rose-900/70 hover:bg-rose-800 px-2 py-1 rounded-lg text-rose-200 font-bold border border-rose-700 active:scale-95">🎯Q10射擊</button>
+      <button onclick="startMiniGameWhack()" class="text-[11px] bg-emerald-900/70 hover:bg-emerald-800 px-2 py-1 rounded-lg text-emerald-200 font-bold border border-emerald-700 active:scale-95">🔨Q20地鼠</button>
+      <button onclick="startMiniGameTaiko()" class="text-[11px] bg-amber-900/70 hover:bg-amber-800 px-2 py-1 rounded-lg text-amber-200 font-bold border border-amber-700 active:scale-95">🥁Q30太鼓</button>
+    </div>
+
+  </header>
+
+  <!-- ==================== 主要單人闖關舞台 (專為電腦與 iPad 最佳化，完全防遮蓋彈性排版) ==================== -->
+  <main id="game-stage" class="flex-1 relative flex flex-col items-center justify-start p-2.5 sm:p-4 md:p-5 overflow-hidden">
+    
+    <!-- 單人中央主卡片容器：採用 flex-col + 明確區塊分工，絕不互相遮擋 -->
+    <section class="w-full max-w-5xl flex-1 flex flex-col gap-2.5 sm:gap-3 min-h-0 bg-slate-900/80 p-3 sm:p-5 rounded-3xl border-2 border-cyan-500/40 shadow-2xl relative overflow-hidden backdrop-blur-sm">
+      
+      <!-- 1. 頂部題型與作答狀態列 (固定高度) -->
+      <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-cyan-400 shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="q-type-badge" class="px-2.5 py-0.5 rounded-lg bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold">🎯 三態是非診斷題</span>
+          <span id="q-diff-badge" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 text-xs">基礎應用</span>
+        </div>
+        <span id="p1-status-stamp" class="text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg hidden font-num"></span>
+      </div>
+
+      <!-- 2. 題目顯示卡片 (獨立區塊，高度自適應並支援內部捲動，絕不會被選項或解析蓋住) -->
+      <div class="shrink-0 max-h-[34vh] sm:max-h-[32vh] bg-slate-950/90 rounded-2xl border-2 border-cyan-400/50 p-3 sm:p-4 flex flex-col justify-between shadow-lg overflow-hidden">
+        <div id="p1-q-text" class="overflow-y-auto text-sm sm:text-base md:text-lg font-bold text-white leading-relaxed math-font pr-1">
+          題目載入中...
+        </div>
+        <div class="text-[11px] text-cyan-300/90 font-mono border-t border-slate-800 pt-1.5 mt-1.5 flex justify-between items-center shrink-0">
+          <span>💡 關鍵：24時制轉換、休息間隔＝場次－1、總工作量＝人數×時間</span>
+          <span class="text-slate-400 hidden md:inline">鍵盤快捷鍵：1/2/3/4 或 A/B/C/D</span>
+        </div>
+      </div>
+
+      <!-- 3. 互動答題區 (佔據剩餘空間，獨立彈性容器) -->
+      <div id="p1-interactive" class="flex-1 min-h-0 flex flex-col justify-center interactive-zone overflow-y-auto py-0.5"></div>
+
+      <!-- 4. 答錯深入解析與確認下一題區 (獨立佔位區塊！答錯時展開在最下方，不會蓋住上方題目或選項) -->
+      <div id="p1-analysis-card" class="shrink-0 rounded-2xl bg-rose-950/95 border-2 border-rose-400/90 p-3 sm:p-3.5 hidden flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-rose-100 shadow-2xl">
+        <div class="flex-1 min-w-0">
+          <div class="text-xs sm:text-sm font-black text-amber-300 mb-0.5 flex items-center gap-1.5">
+            <span id="analysis-title-text">🚨 觀念診斷與詳細解題步驟：</span>
+          </div>
+          <div id="p1-analysis-text" class="text-xs sm:text-sm font-medium leading-relaxed text-white max-h-[84px] sm:max-h-[96px] overflow-y-auto pr-1">--</div>
+        </div>
+        <button id="btn-confirm-next" onclick="advanceToNextStep()" class="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:opacity-95 shadow-lg active:scale-95 transition-all touch-btn">
+          我懂了・下一題 ➔
+        </button>
+      </div>
+
+      <!-- 5. 答對自動推進提示條 (獨立底部狀態列，不遮擋任何內容) -->
+      <div id="correct-toast-bar" class="shrink-0 rounded-xl bg-emerald-950/95 border border-emerald-400 px-3.5 py-2 hidden items-center justify-between text-emerald-300 text-xs sm:text-sm font-bold">
+        <span id="correct-toast-msg">🎉 太棒了！答對了！1.5 秒後自動進入下一關...</span>
+        <button onclick="advanceToNextStep()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black active:scale-95 touch-btn">立即下一題 ➔</button>
+      </div>
+
+    </section>
+
+    <!-- ==================== 單人獎勵手速小遊戲覆蓋層 (每 10 題觸發一次) ==================== -->
+    <div id="minigame-overlay" class="absolute inset-0 bg-slate-950 z-30 hidden flex flex-col p-2.5 sm:p-4">
+      
+      <!-- 頂部資訊列 -->
+      <div class="h-12 sm:h-14 bg-slate-900 border-b border-slate-700 px-3 sm:px-6 flex items-center justify-between shrink-0 rounded-t-2xl">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black tracking-widest font-num">每10題獎勵關</span>
+          <h2 id="mg-title" class="text-xs sm:text-base font-black text-amber-300 truncate">手速遊樂場</h2>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <div class="text-xs sm:text-sm text-cyan-300">獎勵得分: <b id="mg-p1-pts" class="text-cyan-400 font-num text-lg sm:text-2xl">0</b></div>
+          <div id="mg-timer" class="text-base sm:text-xl font-black text-amber-400 font-num tracking-widest">20.0s</div>
+          <button onclick="skipMiniGame()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 shadow active:scale-95 transition-all touch-btn">
+            ⏭️ 跳過
+          </button>
+        </div>
+      </div>
+      
+      <!-- 單人全寬遊戲區 (電腦滑鼠與 iPad 觸控皆超好按) -->
+      <div class="flex-1 relative flex flex-col items-center justify-between p-2 sm:p-3 bg-slate-900/70 rounded-b-2xl overflow-hidden border border-slate-800 min-h-0">
+        <div class="text-xs sm:text-sm font-bold text-amber-300 mb-1.5 text-center w-full shrink-0" id="mg-hint">--</div>
+
+        <div class="flex-1 w-full max-w-4xl relative flex items-center justify-center min-h-0">
+          <canvas id="mg-canvas" class="w-full h-full rounded-2xl bg-slate-950 border-2 border-slate-700/80 shadow-inner"></canvas>
+        </div>
+
+        <!-- 底部超大實體按鍵 (iPad 觸控友善) -->
+        <div id="mg-ctrl" class="w-full shrink-0 pt-2.5 flex justify-center gap-3 max-w-4xl"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 開場首頁彈窗 ==================== -->
+    <div id="start-modal" class="absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 text-center overflow-y-auto">
+      <div class="max-w-2xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-8 shadow-2xl relative my-auto">
+        <div class="text-xs font-black tracking-widest text-cyan-400 uppercase mb-1.5">國小數學・單元 9-3 時間的應用 ＆ 練習 9</div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white mb-2.5">
+          時間的應用<br>🚀 30 關單人極速闖關挑戰
+        </h1>
+        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+          專為電腦與 iPad 平板最佳化！全套 <b class="text-amber-400">30 關</b> 循序漸進難度升級：<br>
+          涵蓋 <span class="text-cyan-400 font-bold">24時制跨午計算、休息間隔推理、多人合作工程工時</span>、<br>
+          以及 <span class="text-amber-300 font-bold">跨日總時數、逆推時刻與多步驟生活應用進階題</span>！<br>
+          每完成 <b class="text-emerald-400">10 題</b> 解鎖一次手速獎勵遊樂場！
+        </p>
+
+        <!-- 規則卡片 (每 10 題一階段) -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5 text-left">
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-cyan-950/50 border border-cyan-500/50">
+            <div class="text-cyan-400 font-bold text-xs sm:text-sm mb-1">🎯 1~10 關</div>
+            <div class="text-[11px] text-slate-300 leading-snug">三態是非診斷題<br>第10關解鎖🎯射擊靶場</div>
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/50">
+            <div class="text-emerald-400 font-bold text-xs sm:text-sm mb-1">⏱️ 11~20 關</div>
+            <div class="text-[11px] text-slate-300 leading-snug">進階四選一單選題<br>第20關解鎖🔨打地鼠</div>
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-rose-950/50 border border-rose-500/50">
+            <div class="text-rose-400 font-bold text-xs sm:text-sm mb-1">🔗 21~30 關</div>
+            <div class="text-[11px] text-slate-300 leading-snug">3對4 進階連連看<br>第30關解鎖🥁太鼓達人</div>
+          </div>
+        </div>
+
+        <button id="btn-start-game" onclick="startGame()" class="w-full py-3.5 sm:py-4 rounded-2xl font-black text-base sm:text-xl tracking-widest text-slate-950 bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 hover:opacity-95 shadow-xl glow-cyan active:scale-95 transition-all">
+          🚀 解鎖音效・開始 30 關挑戰！
+        </button>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-center gap-2 flex-wrap">
+          <span class="text-xs text-amber-300 font-bold">🎮 直達獎勵遊樂場：</span>
+          <button onclick="startGame(); startMiniGameShooting();" class="px-2.5 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-300 text-xs font-bold border border-rose-600 active:scale-95">🎯 Q10 射擊靶場</button>
+          <button onclick="startGame(); startMiniGameWhack();" class="px-2.5 py-1 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 text-emerald-300 text-xs font-bold border border-emerald-600 active:scale-95">🔨 Q20 打地鼠</button>
+          <button onclick="startGame(); startMiniGameTaiko();" class="px-2.5 py-1 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-300 text-xs font-bold border border-amber-600 active:scale-95">🥁 Q30 太鼓達人</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 小遊戲結算戰報彈窗 ==================== -->
+    <div id="mg-result-modal" class="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-sm hidden flex items-center justify-center p-4">
+      <div class="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+        <span class="text-xs uppercase font-black text-amber-400 font-num">BONUS STAGE CLEAR</span>
+        <h3 id="mg-result-title" class="text-xl sm:text-2xl font-black text-white mt-1 mb-3">獎勵關卡戰報</h3>
+        
+        <div class="p-4 rounded-2xl bg-cyan-950/60 border border-cyan-500/50 my-3">
+          <div class="text-xs text-cyan-300 font-bold">🚀 挑戰者獲得手速獎勵分</div>
+          <div id="mg-res-p1" class="text-3xl sm:text-4xl font-black text-cyan-400 font-num mt-1">+0</div>
+        </div>
+
+        <div id="mg-winner-announcement" class="text-xs sm:text-sm font-bold text-slate-200 mb-4 py-2 px-3 rounded-lg bg-slate-800">
+          獎勵分數已正式加入你的總分！
+        </div>
+
+        <button id="btn-close-mg-result" class="w-full py-3 rounded-xl font-black text-sm sm:text-base text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-300 hover:opacity-95 shadow-lg active:scale-95 transition-transform">
+          繼續下一階段挑戰 ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 終局 30 關結算 ＋ 榮譽抽抽樂 ==================== -->
+    <div id="final-modal" class="absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-md hidden flex flex-col items-center justify-center p-3 sm:p-6 text-center overflow-y-auto">
+      <div class="max-w-xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-4 sm:p-7 shadow-2xl relative my-auto">
+        
+        <span class="text-xs font-black tracking-widest text-amber-400 uppercase">30 STAGES COMPLETED</span>
+        <h2 id="final-champion-title" class="text-2xl sm:text-3xl font-black text-white mt-1 mb-3">🏆 30 關時間應用大師結算 🏆</h2>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="p-3 sm:p-4 rounded-2xl bg-cyan-950/50 border-2 border-cyan-400">
+            <div class="text-xs sm:text-sm font-black text-cyan-300">最終挑戰總分</div>
+            <div id="final-p1-total" class="text-2xl sm:text-4xl font-black text-cyan-300 font-num my-1">0</div>
+          </div>
+
+          <div class="p-3 sm:p-4 rounded-2xl bg-emerald-950/50 border-2 border-emerald-400">
+            <div class="text-xs sm:text-sm font-black text-emerald-300">30 題正答率</div>
+            <div id="final-p1-acc" class="text-2xl sm:text-4xl font-black text-emerald-300 font-num my-1">0/30</div>
+          </div>
+        </div>
+
+        <div id="final-summary-quote" class="text-xs sm:text-sm font-bold text-slate-300 mb-3 bg-slate-800/70 p-2.5 sm:p-3 rounded-xl leading-relaxed">
+          恭喜完成全部 30 道時間應用關卡！
+        </div>
+
+        <!-- 榮譽抽抽樂專區 -->
+        <div id="winner-lottery-box" class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-amber-950/70 via-slate-900 to-purple-950/70 border-2 border-amber-400/80 shadow-xl">
+          <div class="flex items-center justify-center gap-1.5 mb-2">
+            <span class="text-base sm:text-lg">🎰</span>
+            <span class="text-xs sm:text-sm font-black text-amber-300 tracking-wider">通關榮譽抽抽樂</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
+            <div id="lottery-slot-0" class="p-2.5 sm:p-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 transition-all duration-150 flex flex-col items-center justify-center">
+              <span class="text-xl sm:text-2xl mb-0.5">🎟️</span>
+              <span class="text-xs sm:text-sm font-black text-rose-300">減功課</span>
+              <span class="text-[9px] text-amber-400/90 font-mono mt-0.5">★ 稀有特獎 ★</span>
+            </div>
+            <div id="lottery-slot-1" class="p-2.5 sm:p-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 transition-all duration-150 flex flex-col items-center justify-center">
+              <span class="text-xl sm:text-2xl mb-0.5">🌟</span>
+              <span class="text-xs sm:text-sm font-black text-cyan-300">你真棒</span>
+              <span class="text-[9px] text-slate-400 font-mono mt-0.5">榮譽讚美</span>
+            </div>
+            <div id="lottery-slot-2" class="p-2.5 sm:p-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 transition-all duration-150 flex flex-col items-center justify-center">
+              <span class="text-xl sm:text-2xl mb-0.5">💪</span>
+              <span class="text-xs sm:text-sm font-black text-emerald-300">繼續加油</span>
+              <span class="text-[9px] text-slate-400 font-mono mt-0.5">元氣鼓勵</span>
+            </div>
+          </div>
+
+          <div id="lottery-result-text" class="text-xs sm:text-sm font-bold text-amber-200 mb-2.5 min-h-[22px]">
+            點擊下方按鈕抽出你的通關榮譽獎勵！
+          </div>
+
+          <button id="btn-spin-lottery" onclick="spinWinnerLottery()" class="w-full py-2.5 sm:py-3 rounded-xl font-black text-sm sm:text-base tracking-wider text-slate-950 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:opacity-95 shadow-lg glow-gold active:scale-95 transition-all">
+            🎲 點擊抽出通關獎勵！
+          </button>
+        </div>
+
+        <button onclick="location.reload()" class="px-6 py-2.5 rounded-2xl font-black text-xs sm:text-sm text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-600 shadow active:scale-95 transition-all">
+          🔄 重新展開 30 關挑戰
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 遊戲核心 JavaScript 邏輯 ==================== -->
+  <script>
+    /* ==========================================================================
+       1. 原生 Web Audio API 合成音效引擎 (SoundEngine)
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.isMuted = false;
+        this.bpm = 128;
+        this.bgmTimer = null;
+        this.step = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+          this.compressor.knee.setValueAtTime(10, this.ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(5, this.ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.2, this.ctx.currentTime);
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        this.startBgm();
+      }
+
+      setBpm(newBpm) {
+        this.bpm = newBpm;
+        if (this.bgmTimer) {
+          this.stopBgm();
+          this.startBgm();
+        }
+      }
+
+      startBgm() {
+        if (this.bgmTimer || !this.ctx) return;
+        const intervalMs = (60 / this.bpm / 4) * 1000;
+        this.bgmTimer = setInterval(() => {
+          if (this.isMuted) return;
+          this.playBgmStep(this.step);
+          this.step = (this.step + 1) % 16;
+        }, intervalMs);
+      }
+
+      stopBgm() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      playBgmStep(s) {
+        if (!this.ctx || !this.compressor) return;
+        const t = this.ctx.currentTime;
+
+        if (s % 4 === 0) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(35, t + 0.12);
+          gain.gain.setValueAtTime(0.32, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        }
+
+        if (s === 4 || s === 12) {
+          const bufferSize = this.ctx.sampleRate * 0.08;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1400;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.compressor);
+          noise.start(t);
+        }
+
+        if (s % 2 === 1) {
+          const bufferSize = this.ctx.sampleRate * 0.025;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 7500;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(s === 14 ? 0.08 : 0.04, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (s === 14 ? 0.06 : 0.025));
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.compressor);
+          noise.start(t);
+        }
+      }
+
+      playCorrect() {
+        if (this.isMuted || !this.ctx) return;
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.06;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(t);
+          osc.stop(t + 0.28);
+        });
+      }
+
+      playWrong() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(70, t + 0.35);
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      }
+
+      playGrab() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, t);
+        osc.frequency.setValueAtTime(1318.51, t + 0.04);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      }
+
+      playShoot() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(950, t);
+        osc.frequency.exponentialRampToValueAtTime(90, t + 0.11);
+        gain.gain.setValueAtTime(0.28, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.12);
+      }
+
+      playHammer() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+        gain.gain.setValueAtTime(0.35, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      }
+
+      playStep(dirIndex = 0) {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 783.99];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(notes[dirIndex % 4], t);
+        osc.frequency.exponentialRampToValueAtTime(notes[dirIndex % 4] * 1.25, t + 0.08);
+        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.1);
+      }
+
+      playBeatPerfect() {
+        if (this.isMuted || !this.ctx) return;
+        const freqs = [587.33, 880, 1174.66];
+        freqs.forEach((f, idx) => {
+          const t = this.ctx.currentTime + idx * 0.04;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.28, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      playTaikoDon() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(185, t);
+        osc.frequency.exponentialRampToValueAtTime(52, t + 0.16);
+        gain.gain.setValueAtTime(0.45, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      }
+
+      playTaikoKa() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(860, t);
+        osc.frequency.exponentialRampToValueAtTime(340, t + 0.07);
+        gain.gain.setValueAtTime(0.36, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(t);
+        osc.stop(t + 0.09);
+      }
+
+      playTaikoGold() {
+        if (this.isMuted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        [523.25, 783.99].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.75, t + 0.14);
+          gain.gain.setValueAtTime(0.32, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ==========================================================================
+       2. 時間應用線段圖＆直式圖示 SVG 產生器 & 30 關單人進階題庫
+       ========================================================================== */
+    const APP_SVG = {
+      readBooksLine: `<svg viewBox="0 0 136 74" class="w-32 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <text x="18" y="13" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">開始</text>
+        <text x="118" y="13" fill="#fb7185" font-size="8" font-weight="bold" text-anchor="middle">結束</text>
+        <line x1="18" y1="28" x2="118" y2="28" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="18" y1="22" x2="18" y2="34" stroke="#38bdf8" stroke-width="1.5"/>
+        <line x1="51" y1="24" x2="51" y2="32" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="84" y1="24" x2="84" y2="32" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="118" y1="22" x2="118" y2="34" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="34" y="23" fill="#fde047" font-size="7.5" text-anchor="middle">第1本</text>
+        <text x="68" y="23" fill="#fde047" font-size="7.5" text-anchor="middle">第2本</text>
+        <text x="101" y="23" fill="#fde047" font-size="7.5" text-anchor="middle">第3本</text>
+        <text x="18" y="45" fill="#cbd5e1" font-size="7.5" text-anchor="middle">下午1時</text>
+        <text x="112" y="45" fill="#cbd5e1" font-size="7.5" text-anchor="middle">下午5時45分</text>
+        <text x="68" y="64" fill="#34d399" font-size="8.5" font-weight="bold" text-anchor="middle">4時45分÷3＝1時35分</text>
+      </svg>`,
+
+      moviePlayLine: `<svg viewBox="0 0 136 74" class="w-32 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <line x1="10" y1="30" x2="126" y2="30" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="10" y1="24" x2="10" y2="36" stroke="#38bdf8" stroke-width="1.5"/>
+        <line x1="43" y1="25" x2="43" y2="35" stroke="#fbbf24" stroke-width="1.2"/>
+        <line x1="51" y1="25" x2="51" y2="35" stroke="#fbbf24" stroke-width="1.2"/>
+        <line x1="84" y1="25" x2="84" y2="35" stroke="#fbbf24" stroke-width="1.2"/>
+        <line x1="92" y1="25" x2="92" y2="35" stroke="#fbbf24" stroke-width="1.2"/>
+        <line x1="126" y1="24" x2="126" y2="36" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="26" y="22" fill="#38bdf8" font-size="7.5" text-anchor="middle">第1次</text>
+        <text x="47" y="14" fill="#fbbf24" font-size="7" font-weight="bold" text-anchor="middle">休20</text>
+        <text x="68" y="22" fill="#38bdf8" font-size="7.5" text-anchor="middle">第2次</text>
+        <text x="88" y="14" fill="#fbbf24" font-size="7" font-weight="bold" text-anchor="middle">休20</text>
+        <text x="109" y="22" fill="#38bdf8" font-size="7.5" text-anchor="middle">第3次</text>
+        <text x="68" y="49" fill="#fde047" font-size="8" font-weight="bold" text-anchor="middle">3次播放＋2次休息</text>
+        <text x="68" y="64" fill="#34d399" font-size="8.5" font-weight="bold" text-anchor="middle">5時＋40分＝5時40分</text>
+      </svg>`,
+
+      workBar96: `<svg viewBox="0 0 136 74" class="w-32 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <text x="68" y="14" fill="#fde047" font-size="8.5" font-weight="bold" text-anchor="middle">總工時：96 小時</text>
+        <rect x="16" y="20" width="104" height="10" rx="2" fill="#3b82f6" stroke="#93c5fd" stroke-width="1"/>
+        <rect x="16" y="34" width="26" height="10" rx="1.5" fill="#10b981" stroke="#6ee7b7" stroke-width="1"/>
+        <rect x="42" y="34" width="26" height="10" rx="1.5" fill="#059669" stroke="#6ee7b7" stroke-width="1"/>
+        <rect x="68" y="34" width="26" height="10" rx="1.5" fill="#10b981" stroke="#6ee7b7" stroke-width="1"/>
+        <rect x="94" y="34" width="26" height="10" rx="1.5" fill="#059669" stroke="#6ee7b7" stroke-width="1"/>
+        <text x="29" y="54" fill="#34d399" font-size="7.5" font-weight="bold" text-anchor="middle">24時/天</text>
+        <text x="68" y="67" fill="#fb7185" font-size="8.5" font-weight="bold" text-anchor="middle">96 ÷ (8×3) ＝ 4 天</text>
+      </svg>`,
+
+      paradeLine: `<svg viewBox="0 0 136 74" class="w-32 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <line x1="8" y1="28" x2="128" y2="28" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="20" y="21" fill="#38bdf8" font-size="7" text-anchor="middle">1梯</text>
+        <text x="37" y="13" fill="#fbbf24" font-size="6.5" text-anchor="middle">30</text>
+        <text x="53" y="21" fill="#38bdf8" font-size="7" text-anchor="middle">2梯</text>
+        <text x="70" y="13" fill="#fbbf24" font-size="6.5" text-anchor="middle">30</text>
+        <text x="86" y="21" fill="#38bdf8" font-size="7" text-anchor="middle">3梯</text>
+        <text x="103" y="13" fill="#fbbf24" font-size="6.5" text-anchor="middle">30</text>
+        <text x="117" y="21" fill="#38bdf8" font-size="7" text-anchor="middle">4梯</text>
+        <text x="68" y="46" fill="#fde047" font-size="8" font-weight="bold" text-anchor="middle">4梯200分＋3間隔90分</text>
+        <text x="68" y="63" fill="#34d399" font-size="8.5" font-weight="bold" text-anchor="middle">18:20－4:50＝13:30</text>
+      </svg>`,
+
+      errMinSec_37_16_d4: `<svg viewBox="0 0 120 74" class="w-28 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <text x="48" y="12" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">分</text>
+        <text x="88" y="12" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">秒</text>
+        <text x="48" y="23" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">9</text>
+        <text x="88" y="23" fill="#fb7185" font-size="10" font-weight="bold" text-anchor="middle">4(?)</text>
+        <path d="M 30 26 L 108 26 M 30 26 Q 27 33 23 38" stroke="#94a3b8" stroke-width="1.2" fill="none"/>
+        <text x="15" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">4</text>
+        <text x="48" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">37</text>
+        <text x="88" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">16</text>
+        <text x="48" y="49" fill="#94a3b8" font-size="9" text-anchor="middle">36</text>
+        <text x="88" y="49" fill="#fb7185" font-size="9" font-weight="bold" text-anchor="middle">忘借60!</text>
+        <line x1="32" y1="53" x2="106" y2="53" stroke="#94a3b8" stroke-width="1"/>
+        <text x="48" y="64" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">剩1分!</text>
+        <text x="88" y="64" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">應為76÷4</text>
+      </svg>`,
+
+      okDayHr_19_3_d9: `<svg viewBox="0 0 120 74" class="w-28 h-16 shrink-0 bg-slate-900 rounded-lg border border-slate-700 p-1 font-mono">
+        <text x="48" y="12" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">日</text>
+        <text x="88" y="12" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">時</text>
+        <text x="48" y="23" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">2</text>
+        <text x="88" y="23" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">3</text>
+        <path d="M 30 26 L 108 26 M 30 26 Q 27 33 23 38" stroke="#94a3b8" stroke-width="1.2" fill="none"/>
+        <text x="15" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">9</text>
+        <text x="48" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">19</text>
+        <text x="88" y="37" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">3</text>
+        <text x="48" y="49" fill="#94a3b8" font-size="9" text-anchor="middle">18</text>
+        <text x="88" y="49" fill="#fb7185" font-size="9" font-weight="bold" text-anchor="middle">+24</text>
+        <line x1="32" y1="53" x2="106" y2="53" stroke="#94a3b8" stroke-width="1"/>
+        <text x="48" y="64" fill="#94a3b8" font-size="9" text-anchor="middle">1→</text>
+        <text x="88" y="64" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">27</text>
+      </svg>`
+    };
+
+    // 全新 30 關單人題庫（涵蓋截圖課本/習作原題 + 適度提高思考層次的多步驟應用題）
+    const SOLO_QUESTION_BANK = [
+      // ==================== 1~10 關：三態是非診斷題 (tf3: 'correct', 'rule', 'calc') ====================
+      {
+        round: 1, type: "tf3", diff: "基礎觀念",
+        text: `<div class="flex items-center justify-between gap-3">
+          <div>【課本 P.134 題 1 看書平均時間】<br>👉 威晨從下午 1 時到下午 5 時 45 分連續看了 3 本書，平均看 1 本書：<br><span class="text-cyan-300">4 時 45 分 ÷ 3</span> ＝ <span class="text-amber-300">1 時 35 分</span></div>
+          ${APP_SVG.readBooksLine}
+        </div>`,
+        answer: "correct",
+        tip: "【完全正確】5時45分－1時＝4時45分；4÷3＝1時⋯1時，1時＝60分，45＋60＝105分，105÷3＝35分，平均 1 小時 35 分鐘！"
+      },
+      {
+        round: 2, type: "tf3", diff: "24時制診斷",
+        text: `【習作 P.98 題 1 消毒防疫工作】<br>👉 清潔隊從上午 8 時 30 分到下午 3 時 20 分完成 5 所學校消毒。若算經過時間時直接用 <span class="text-rose-300">8 時 30 分 － 3 時 20 分</span>，算成每所平均 <span class="text-amber-300">1 時 2 分</span>`,
+        answer: "rule",
+        tip: "【錯在時刻換算觀念】下午 3 時 20 分要換成 24 時制的「15 時 20 分」！15時20分－8時30分＝6時50分，6時50分÷5＝1小時22分鐘！"
+      },
+      {
+        round: 3, type: "tf3", diff: "間隔推理診斷",
+        text: `<div class="flex items-center justify-between gap-3">
+          <div>【課本 P.134 題 3 播放影片與休息】<br>👉 影片長 1 時 40 分，下午 1 時開始播放，每次播完休息 20 分鐘。第 3 次播完時刻若誤算「休息 3 次 (60分)」，算出 <span class="text-amber-300">下午 7 時</span></div>
+          ${APP_SVG.moviePlayLine}
+        </div>`,
+        answer: "rule",
+        tip: "【錯在間隔數觀念】播放 3 次影片，中間只有「2 次」休息（20分×2＝40分）！總長 5時＋40分＝5時40分，下午1時＋5時40分＝下午 6 時 40 分！"
+      },
+      {
+        round: 4, type: "tf3", diff: "間隔與時刻",
+        text: `【習作 P.98 題 3 夏令營闖關遊戲】<br>👉 每關長 1 時 10 分，兩關之間休息 15 分，共 3 關，上午 7 時 55 分開始。<br>3 關遊戲 3 時 30 分 ＋ 2 次休息 30 分 ＝ 4 時，7 時 55 分 ＋ 4 時 ＝ <span class="text-amber-300">上午 11 時 55 分</span>`,
+        answer: "correct",
+        tip: "【完全正確】3關共 1時10分×3＝3時30分，中間 2 個間隔休息 15分×2＝30分，合計 4 小時，7時55分＋4時＝上午 11 時 55 分！"
+      },
+      {
+        round: 5, type: "tf3", diff: "逆推時刻診斷",
+        text: `<div class="flex items-center justify-between gap-3">
+          <div>【課本 P.137 題 3③ 踩街活動逆推】<br>👉 4 梯次各 50 分，兩梯次間隔 30 分，第 4 梯次結束是 18 時 20 分。<br>4梯 3時20分 ＋ 3間隔 1時30分 ＝ 4時50分，18時20分－4時50分 ＝ <span class="text-amber-300">13 時 30 分</span></div>
+          ${APP_SVG.paradeLine}
+        </div>`,
+        answer: "correct",
+        tip: "【完全正確】4梯次有 3 個間隔，總共歷時 4時50分；從結束時刻 18時20分 往前減去 4時50分，第 1 梯次在 13 時 30 分開始！"
+      },
+      {
+        round: 6, type: "tf3", diff: "工程反比診斷",
+        text: `【課本 P.135 題 5 煙火大會布置】<br>👉 鎮公所派 5 個人布置會場，9 天可完成；若只派 3 個人，誤以為「人數變少天數也變少」，算成 <span class="text-amber-300">5 天</span>`,
+        answer: "rule",
+        tip: "【錯在工程反比觀念】總工作量 ＝ 5人 × 9天 ＝ 45（人・天）！人數減少為 3 人，每個人要分擔更多天：45 ÷ 3 ＝ 15 天！"
+      },
+      {
+        round: 7, type: "tf3", diff: "直式借位診斷",
+        text: `<div class="flex items-center justify-between gap-3">
+          <div>【習作 P.100 綜合篇 2① 直式診斷】<br>👉 計算 <span class="text-cyan-300">37 分 16 秒 ÷ 4</span> 時，分位 37÷4＝9分⋯1分，直接算 16÷4＝4秒，寫成 <span class="text-amber-300">9 分 4 秒</span></div>
+          ${APP_SVG.errMinSec_37_16_d4}
+        </div>`,
+        answer: "rule",
+        tip: "【錯在忘記借位換算】分位餘下的 1 分鐘 ＝ 60 秒！16＋60＝76 秒，76 ÷ 4 ＝ 19 秒，正確答案是 9 分 19 秒！"
+      },
+      {
+        round: 8, type: "tf3", diff: "直式計算診斷",
+        text: `【習作 P.100 綜合篇 1④ 日與時除法】<br>👉 計算 <span class="text-rose-300">11 日 20 時 ÷ 4</span> 時，11÷4＝2日⋯3日，3日＝72時，20＋72＝92時，算成 <span class="text-amber-300">2 日 21 時</span>`,
+        answer: "calc",
+        tip: "【錯在除法計算】借位觀念（20＋72＝92時）正確，但 92 ÷ 4 ＝ 23 時（不是 21 時）！正確答案是 2 日 23 時！"
+      },
+      {
+        round: 9, type: "tf3", diff: "題意陷阱診斷",
+        text: `【課本 P.137 題 3④ 大樓室內裝潢】<br>👉 聘請 4 個師傅 9 星期完成，若希望 6 星期完成，題目問「需要<strong>再聘請</strong>幾個師傅」，若直接回答 <span class="text-amber-300">6 個師傅</span>`,
+        answer: "rule",
+        tip: "【錯在題意看漏字】總工作量 4×9＝36，6 星期共需 36÷6＝6 個師傅，但題目問「再聘請幾個」，還要 6 － 4 ＝ 2 個師傅！"
+      },
+      {
+        round: 10, type: "tf3", diff: "直式借位確認",
+        text: `<div class="flex items-center justify-between gap-3">
+          <div>【習作 P.100 綜合篇 2② 直式診斷】<br>👉 計算 <span class="text-rose-300">19 日 3 時 ÷ 9</span> 時，19÷9＝2日⋯1日，1日＝24時，3＋24＝27時，27÷9＝3時，結果為 <span class="text-amber-300">2 日 3 時</span></div>
+          ${APP_SVG.okDayHr_19_3_d9}
+        </div>`,
+        answer: "correct",
+        tip: "【完全正確】餘下的 1 日借位為 24 小時，3＋24＝27 時，27 ÷ 9 ＝ 3 時，直式與答案 2 日 3 時完全正確！"
+      },
+
+      // ==================== 11~20 關：進階四選一單選題 (mc) ====================
+      {
+        round: 11, type: "mc", diff: "跨午時段計算",
+        text: `【課本 P.134 題 2 天空之橋咖啡廳】<br>上午 11 時 30 分開始營業，下午 10 時打烊，每個時段只安排一組客人，用餐限時 90 分鐘，一天最多可安排幾組客人？`,
+        options: [`A. 6 組`, `B. 7 組`, `C. 8 組`, `D. 9 組`],
+        answer: 1,
+        tip: "【解析】下午 10 時＝22 時；22時－11時30分＝10時30分＝630 分鐘；630 ÷ 90 ＝ 7 組！"
+      },
+      {
+        round: 12, type: "mc", diff: "多次運動累計",
+        text: `【習作 P.98 題 2 小沛健身房運動】<br>小沛每星期有 4 天到健身房運動，每次從下午 7 時 15 分到下午 8 時 50 分，每星期共花幾小時幾分鐘運動？`,
+        options: [`A. 1 小時 35 分鐘`, `B. 5 小時 20 分鐘`, `C. 6 小時 20 分鐘`, `D. 6 小時 40 分鐘`],
+        answer: 2,
+        tip: "【解析】每次運動 8時50分－7時15分＝1時35分；每星期 4 天：1時35分 × 4 ＝ 4時140分 ＝ 6 小時 20 分鐘！"
+      },
+      {
+        round: 13, type: "mc", diff: "總工時平分",
+        text: `【課本 P.135 題 4 遊戲軟體測試】<br>每天花 6 小時 25 分鐘測試，8 天可完成。若要 5 天完成，平均 1 天要花幾小時幾分鐘測試？`,
+        options: [`A. 10 小時 16 分鐘`, `B. 10 小時 20 分鐘`, `C. 9 小時 56 分鐘`, `D. 11 小時 16 分鐘`],
+        answer: 0,
+        tip: "【解析】總測試時間：6時25分 × 8 ＝ 51時20分；改為 5 天：51時20分 ÷ 5 ＝ 10 小時 16 分鐘！"
+      },
+      {
+        round: 14, type: "mc", diff: "工程天數調整",
+        text: `【習作 P.99 題 4 蓄水池排水工程】<br>若每天花 5 小時 6 分鐘排水，5 天可完成。現在工程改為 3 天完成，平均 1 天需要花幾小時幾分鐘排水？`,
+        options: [`A. 8 小時 10 分鐘`, `B. 8 小時 30 分鐘`, `C. 7 小時 50 分鐘`, `D. 9 小時 30 分鐘`],
+        answer: 1,
+        tip: "【解析】總排水時間：5時6分 × 5 ＝ 25時30分；改為 3 天：25時30分 ÷ 3 ＝ 8 小時 30 分鐘！"
+      },
+      {
+        round: 15, type: "mc", diff: "雙重分配工程",
+        text: `【課本 P.135 題 6 ＆ 習作 P.99 題 6 合作工程】<br>一件冷氣安裝工程，1 個人施工需要 128 個小時可以完成。若 1 個人 1 天工作 8 小時，4 個人一起施工需要幾天可以完成？`,
+        options: [`A. 3 天`, `B. 4 天`, `C. 5 天`, `D. 6 天`],
+        answer: 1,
+        tip: "【解析】4 個人 1 天共做 8×4＝32 小時；總工時 128 ÷ 32 ＝ 4 天（或 128÷4＝32時/人，32÷8＝4天）！"
+      },
+      {
+        round: 16, type: "mc", diff: "場次與休息間隔",
+        text: `【習作 P.101 題 3② 舞臺劇演出時刻】<br>表演藝術中心每場舞臺劇長 45 分鐘，每場結束會休息 15 分鐘，第 1 場開始是上午 10 時 20 分，請問第 6 場結束是什麼時候？`,
+        options: [`A. 下午 3 時 50 分`, `B. 下午 4 時 5 分`, `C. 下午 4 時 20 分`, `D. 下午 4 時 35 分`],
+        answer: 1,
+        tip: "【解析】6場演出：45分×6＝270分＝4時30分；6場中間有 5 次休息：15分×5＝75分＝1時15分；合計 5時45分；10時20分＋5時45分＝16時5分（下午 4 時 5 分）！"
+      },
+      {
+        round: 17, type: "mc", diff: "跨日總時數換算",
+        text: `【習作 P.101 題 3④ 文化博覽會開放總時數】<br>市政府舉辦 9 日的文化博覽會，展場開放時間從上午 9 時 50 分到下午 6 時，博覽會期間展場共開放幾日幾小時幾分鐘？`,
+        options: [`A. 3 日 1 小時 30 分鐘`, `B. 3 日 3 小時 30 分鐘`, `C. 2 日 23 小時 30 分鐘`, `D. 3 日 1 小時 50 分鐘`],
+        answer: 0,
+        tip: "【解析】下午6時＝18時；每天開放 18時－9時50分＝8時10分；9日共 8時10分×9＝73時30分；73÷24＝3日⋯1時，即 3 日 1 小時 30 分鐘！"
+      },
+      {
+        round: 18, type: "mc", diff: "多步驟進階應用",
+        text: `【進階挑戰① 雙專案工時比較】<br>工程師每天測試軟體 4 小時 40 分鐘，連續 6 天完成 A 專案；若 B 專案總測試時間與 A 專案相同，但要在 4 天內完成，B 專案平均每天要測試多久？`,
+        options: [`A. 6 小時 40 分鐘`, `B. 7 小時`, `C. 7 小時 10 分鐘`, `D. 7 小時 20 分鐘`],
+        answer: 1,
+        tip: "【解析】A專案總時數：4時40分 × 6 ＝ 24時240分 ＝ 28 小時；B專案 4 天完成：28 小時 ÷ 4 ＝ 7 小時！"
+      },
+      {
+        round: 19, type: "mc", diff: "跨夜值班進階題",
+        text: `【進階挑戰② 跨夜星象觀測】<br>天文社從晚上 9 時 40 分開始觀測流星雨，一直到隔天清晨 5 時 10 分結束，期間輪流分成 5 個時段記錄，平均每個時段記錄幾小時幾分鐘？`,
+        options: [`A. 1 小時 20 分鐘`, `B. 1 小時 30 分鐘`, `C. 1 小時 40 分鐘`, `D. 1 小時 50 分鐘`],
+        answer: 1,
+        tip: "【解析】晚上9時40分＝21時40分；到午夜24時經過 2時20分，加上隔天 5時10分，總共經過 7 小時 30 分鐘；7時30分 ÷ 5 ＝ 1 小時 30 分鐘！"
+      },
+      {
+        round: 20, type: "mc", diff: "混合運算進階題",
+        text: `【進階挑戰③ 烘培坊多批次出爐】<br>麵包店烤 1 盤吐司需要 38 分鐘，每盤出爐後烤箱需降溫整理 7 分鐘才能烤下一盤。若上午 8 時 15 分開始烤第 1 盤，第 5 盤出爐是幾時幾分？`,
+        options: [`A. 上午 11 時 45 分`, `B. 上午 11 時 53 分`, `C. 下午 12 時 0 分`, `D. 上午 11 時 38 分`],
+        answer: 1,
+        tip: "【解析】5盤烘烤時間：38分×5＝190分（3時10分）；5盤之間有 4 次降溫整理：7分×4＝28分；總共 3時38分；8時15分＋3時38分＝上午 11 時 53 分！"
+      },
+
+      // ==================== 21~30 關：3對4進階連連看配對題 (match，含1個陷阱干擾項) ====================
+      {
+        round: 21, type: "match", diff: "經過時間平分",
+        text: "請將【生活經過時間與平分】題目與【正確答案】配對（小心右側陷阱項）：",
+        left: [
+          { key: "L1", label: "① 下午1時～5時45分看3本書，平均1本" },
+          { key: "L2", label: "② 11:30～22:00咖啡廳，每組90分可排" },
+          { key: "L3", label: "③ 8:30～15:20消毒5校，平均1校需" }
+        ],
+        right: [
+          { key: "R1", label: "A. 1 小時 35 分鐘" },
+          { key: "R2", label: "B. 7 組客人" },
+          { key: "R3", label: "C. 1 小時 22 分鐘" },
+          { key: "R4", label: "D. 1 小時 2 分鐘" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 4時45分÷3＝1時35分；② 630分÷90分＝7組；③ 6時50分÷5＝1時22分！"
+      },
+      {
+        round: 22, type: "match", diff: "間隔與時刻推算",
+        text: "【間隔數大考驗】請注意「休息次數 ＝ 場次 － 1」，配對正確結果：",
+        left: [
+          { key: "L1", label: "① 片長1時40分播3次、休20分，下午1時開播" },
+          { key: "L2", label: "② 每關1時10分共3關、休15分，7:55開始" },
+          { key: "L3", label: "③ 每場45分共6場、休15分，10:20開始" }
+        ],
+        right: [
+          { key: "R1", label: "A. 下午 6 時 40 分" },
+          { key: "R2", label: "B. 上午 11 時 55 分" },
+          { key: "R3", label: "C. 下午 4 時 5 分" },
+          { key: "R4", label: "D. 下午 4 時 20 分" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 1時＋5時40分＝下午6時40分；② 7時55分＋4時＝上午11時55分；③ 10時20分＋5時45分＝下午4時5分！"
+      },
+      {
+        round: 23, type: "match", diff: "工程工時分配",
+        text: "【工程與測試工時分配】請計算總工時與平均工時並配對：",
+        left: [
+          { key: "L1", label: "① 每天6時25分測試8天，改5天每天需" },
+          { key: "L2", label: "② 每天5時6分排水5天，改3天每天需" },
+          { key: "L3", label: "③ 5人布置煙火會場需9天，改3人需" }
+        ],
+        right: [
+          { key: "R1", label: "A. 10 小時 16 分鐘" },
+          { key: "R2", label: "B. 8 小時 30 分鐘" },
+          { key: "R3", label: "C. 15 天" },
+          { key: "R4", label: "D. 5 天" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 51時20分÷5＝10時16分；② 25時30分÷3＝8時30分；③ 45÷3＝15天！"
+      },
+      {
+        round: 24, type: "match", diff: "多人合作工時",
+        text: "【多人合作工程計算】請先算總工作量或每日總工時，再配對：",
+        left: [
+          { key: "L1", label: "① 1人冷氣工程96時，3人每天做8時需" },
+          { key: "L2", label: "② 1人工程128時，4人每天做8時需" },
+          { key: "L3", label: "③ 6人維護公園15天，改10人維護需" }
+        ],
+        right: [
+          { key: "R1", label: "A. 4 天（96÷24）" },
+          { key: "R2", label: "B. 4 天（128÷32）" },
+          { key: "R3", label: "C. 9 天（90÷10）" },
+          { key: "R4", label: "D. 25 天" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 96÷(8×3)＝4天；② 128÷(8×4)＝4天；③ (15×6)÷10＝9天！"
+      },
+      {
+        round: 25, type: "match", diff: "定期累積時數",
+        text: "請將【定期運動、服務與展覽時數】題目與【正確答案】配對：",
+        left: [
+          { key: "L1", label: "① 19:15～20:50運動，每週4天共花" },
+          { key: "L2", label: "② 9:40～11:35志工服務9次共花" },
+          { key: "L3", label: "③ 9:50～18:00博覽會舉辦9日共開放" }
+        ],
+        right: [
+          { key: "R1", label: "A. 6 小時 20 分鐘" },
+          { key: "R2", label: "B. 17 小時 15 分鐘" },
+          { key: "R3", label: "C. 3 日 1 小時 30 分" },
+          { key: "R4", label: "D. 3 日 3 小時 30 分" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 1時35分×4＝6時20分；② 1時55分×9＝17時15分；③ 8時10分×9＝73時30分＝3日1時30分！"
+      },
+      {
+        round: 26, type: "match", diff: "綜合篇乘法",
+        text: "【綜合篇：時間乘法進位】請將算式與進位後的正確答案配對：",
+        left: [
+          { key: "L1", label: "① 3 時 17 分 × 5" },
+          { key: "L2", label: "② 24 分 39 秒 × 3" },
+          { key: "L3", label: "③ 9 日 5 時 × 6" }
+        ],
+        right: [
+          { key: "R1", label: "A. 16 時 25 分" },
+          { key: "R2", label: "B. 1 時 13 分 57 秒" },
+          { key: "R3", label: "C. 55 日 6 時" },
+          { key: "R4", label: "D. 54 日 30 時" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 15時85分＝16時25分；② 73分57秒＝1時13分57秒；③ 54日30時＝55日6時！"
+      },
+      {
+        round: 27, type: "match", diff: "綜合篇除法",
+        text: "【綜合篇：時間除法借位】請將算式與借位後的正確答案配對：",
+        left: [
+          { key: "L1", label: "① 37 分 16 秒 ÷ 4" },
+          { key: "L2", label: "② 11 日 20 時 ÷ 4" },
+          { key: "L3", label: "③ 8 時 3 分 ÷ 7" }
+        ],
+        right: [
+          { key: "R1", label: "A. 9 分 19 秒" },
+          { key: "R2", label: "B. 2 日 23 時" },
+          { key: "R3", label: "C. 1 時 9 分" },
+          { key: "R4", label: "D. 9 分 4 秒" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 76秒÷4＝19秒→9分19秒；② 92時÷4＝23時→2日23時；③ 63分÷7＝9分→1時9分！"
+      },
+      {
+        round: 28, type: "match", diff: "單位換算倍數",
+        text: "【數量與天數倍數推理】請先統一單位再計算有幾個／幾天：",
+        left: [
+          { key: "L1", label: "① 29小時組裝模型，1個要2時25分，可組" },
+          { key: "L2", label: "② 累積跑步24小時，每天跑1時20分，需" },
+          { key: "L3", label: "③ 破解12個關卡花2時36分，平均1關需" }
+        ],
+        right: [
+          { key: "R1", label: "A. 12 個模型" },
+          { key: "R2", label: "B. 18 天" },
+          { key: "R3", label: "C. 13 分鐘" },
+          { key: "R4", label: "D. 20 天" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 1740÷145＝12個；② 1440÷80＝18天；③ 156÷12＝13分鐘！"
+      },
+      {
+        round: 29, type: "match", diff: "進階逆推與團隊",
+        text: "【裝潢人數與逆推時刻】請仔細看清題意條件並配對：",
+        left: [
+          { key: "L1", label: "① 4師傅裝潢9星期，改6星期「共需」師傅" },
+          { key: "L2", label: "② 4師傅裝潢9星期，改6星期「再聘請」" },
+          { key: "L3", label: "③ 18:20結束4梯踩街(共4時50分)，開始於" }
+        ],
+        right: [
+          { key: "R1", label: "A. 6 個師傅" },
+          { key: "R2", label: "B. 2 個師傅" },
+          { key: "R3", label: "C. 13 時 30 分" },
+          { key: "R4", label: "D. 14 時 0 分" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【解析】① 36÷6＝6個；② 6－4＝2個；③ 18時20分－4時50分＝13時30分！"
+      },
+      {
+        round: 30, type: "match", diff: "壓軸大師挑戰",
+        text: "【第 30 關壓軸大師挑戰】多步驟混合應用大決賽：",
+        left: [
+          { key: "L1", label: "① 3本雜誌(各10分22秒)＋5張海報(各5分6秒)" },
+          { key: "L2", label: "② 21:40觀測流星到隔天05:10，平分5時段" },
+          { key: "L3", label: "③ 烤5盤吐司(各38分)＋4次降溫(各7分)" }
+        ],
+        right: [
+          { key: "R1", label: "A. 56 分鐘 36 秒鐘" },
+          { key: "R2", label: "B. 1 小時 30 分鐘" },
+          { key: "R3", label: "C. 3 小時 38 分鐘" },
+          { key: "R4", label: "D. 55 分鐘 36 秒鐘" }
+        ],
+        matches: { "L1": "R1", "L2": "R2", "L3": "R3" },
+        tip: "【壓軸解析】① 31分6秒＋25分30秒＝56分36秒；② 7時30分÷5＝1時30分；③ 190分＋28分＝218分＝3時38分！"
+      }
+    ];
+
+    /* ==========================================================================
+       3. 單人挑戰核心狀態機 (Solo State Engine - 30 關)
+       ========================================================================== */
+    const SOLO_STATE = {
+      roundIndex: 0,
+      timer: 30,
+      maxTimer: 30,
+      timerInterval: null,
+      autoAdvanceTimer: null,
+
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      answered: false,
+      answerVal: null,
+      selectedMatches: {},
+      selectedL: null,
+      selectedR: null,
+
+      currentMiniGame: 0,
+      mgTimer: 20.0,
+      mgInterval: null,
+      mgScore: 0
+    };
+
+    // DOM 快取
+    const elP1Total = document.getElementById('p1-total');
+    const elP1Acc = document.getElementById('p1-acc');
+    const elP1Streak = document.getElementById('p1-streak');
+    const elP1ScoreBox = document.getElementById('p1-score-box');
+    const elP1QText = document.getElementById('p1-q-text');
+    const elP1Interactive = document.getElementById('p1-interactive');
+    const elP1Analysis = document.getElementById('p1-analysis-card');
+    const elP1AnalysisText = document.getElementById('p1-analysis-text');
+    const elP1Status = document.getElementById('p1-status-stamp');
+    const elQTypeBadge = document.getElementById('q-type-badge');
+    const elQDiffBadge = document.getElementById('q-diff-badge');
+    const elCorrectToast = document.getElementById('correct-toast-bar');
+    const elCorrectToastMsg = document.getElementById('correct-toast-msg');
+
+    const elRoundIndicator = document.getElementById('round-indicator');
+    const elTimerText = document.getElementById('timer-text');
+    const elTimerBar = document.getElementById('timer-bar');
+
+    const elMgOverlay = document.getElementById('minigame-overlay');
+    const elMgTitle = document.getElementById('mg-title');
+    const elMgTimer = document.getElementById('mg-timer');
+    const elMgP1Pts = document.getElementById('mg-p1-pts');
+    const elMgHint = document.getElementById('mg-hint');
+    const elMgCtrl = document.getElementById('mg-ctrl');
+
+    const cvs = document.getElementById('mg-canvas');
+    const ctx = cvs.getContext('2d');
+
+    let mgActive = false;
+    let mgAnimId = null;
+
+    function startGame() {
+      try { sound.init(); } catch (e) {}
+      const sm = document.getElementById('start-modal');
+      if (sm) sm.classList.add('hidden');
+      loadSoloQuestion(0);
+    }
+    window.startGame = startGame;
+
+    function toggleMute() {
+      sound.isMuted = !sound.isMuted;
+      document.getElementById('sound-toggle').textContent = sound.isMuted ? '🔇' : '🔊';
+    }
+    window.toggleMute = toggleMute;
+
+    function loadSoloQuestion(index) {
+      if (index >= SOLO_QUESTION_BANK.length) {
+        showSoloVictory();
+        return;
+      }
+
+      if (mgActive) {
+        mgActive = false;
+        if (mgAnimId) cancelAnimationFrame(mgAnimId);
+        if (SOLO_STATE.mgInterval) clearInterval(SOLO_STATE.mgInterval);
+      }
+      elMgOverlay.classList.add('hidden');
+      document.getElementById('mg-result-modal').classList.add('hidden');
+
+      const qData = SOLO_QUESTION_BANK[index];
+      SOLO_STATE.maxTimer = (qData.type === 'match') ? 45 : 30;
+      SOLO_STATE.timer = SOLO_STATE.maxTimer;
+      if (SOLO_STATE.autoAdvanceTimer) clearTimeout(SOLO_STATE.autoAdvanceTimer);
+
+      SOLO_STATE.answered = false;
+      SOLO_STATE.answerVal = null;
+      SOLO_STATE.selectedMatches = {};
+      SOLO_STATE.selectedL = null;
+      SOLO_STATE.selectedR = null;
+
+      sound.setBpm(128);
+      updateSoloHUD();
+
+      // 隱藏所有下方提示/解析列，確保畫面乾淨無遮蓋
+      elP1Analysis.classList.add('hidden');
+      elP1Analysis.classList.remove('flex');
+      elCorrectToast.classList.add('hidden');
+      elCorrectToast.classList.remove('flex');
+      elP1Status.classList.add('hidden');
+
+      elTimerBar.className = 'h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full w-full transition-all duration-200';
+      elRoundIndicator.textContent = `ROUND ${index + 1} / 30`;
+
+      // 更新題型標籤
+      if (qData.type === 'tf3') {
+        elQTypeBadge.textContent = '🎯 三態是非診斷題';
+      } else if (qData.type === 'mc') {
+        elQTypeBadge.textContent = '⏱️ 四選一單選題';
+      } else {
+        elQTypeBadge.textContent = '🔗 3對4 進階連連看';
+      }
+      elQDiffBadge.textContent = qData.diff || '綜合應用';
+
+      elP1QText.innerHTML = qData.text;
+      renderSoloInteractive(qData.type, qData);
+      startSoloTimer();
+    }
+
+    function renderSoloInteractive(type, itemData) {
+      elP1Interactive.innerHTML = '';
+      elP1Interactive.classList.remove('pointer-events-none', 'opacity-65');
+
+      if (type === 'tf3') {
+        elP1Interactive.innerHTML = `
+          <div class="flex flex-col gap-2.5 h-full justify-center">
+            <button id="btn-correct" class="w-full flex-1 min-h-[52px] sm:min-h-[58px] rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-2 border-emerald-500/60 hover:border-emerald-400 px-4 py-2.5 flex items-center justify-between active:scale-[0.99] transition-all touch-btn shadow-md">
+              <span class="flex items-center gap-2.5 text-sm sm:text-base md:text-lg font-black text-emerald-300 pointer-events-none">
+                <span>⭕</span> <span>完全正確</span>
+              </span>
+              <span class="text-xs sm:text-sm text-slate-300 pointer-events-none">解題步驟、間隔與計算結果皆無誤</span>
+            </button>
+            <button id="btn-rule" class="w-full flex-1 min-h-[52px] sm:min-h-[58px] rounded-2xl bg-gradient-to-r from-rose-950 via-slate-900 to-rose-950 border-2 border-rose-500/60 hover:border-rose-400 px-4 py-2.5 flex items-center justify-between active:scale-[0.99] transition-all touch-btn shadow-md">
+              <span class="flex items-center gap-2.5 text-sm sm:text-base md:text-lg font-black text-rose-300 pointer-events-none">
+                <span>❌</span> <span>錯在觀念或題意</span>
+              </span>
+              <span class="text-xs sm:text-sm text-slate-300 pointer-events-none">間隔數算錯、忘記借位、24時制或漏看題意</span>
+            </button>
+            <button id="btn-calc" class="w-full flex-1 min-h-[52px] sm:min-h-[58px] rounded-2xl bg-gradient-to-r from-amber-950 via-slate-900 to-amber-950 border-2 border-amber-500/60 hover:border-amber-400 px-4 py-2.5 flex items-center justify-between active:scale-[0.99] transition-all touch-btn shadow-md">
+              <span class="flex items-center gap-2.5 text-sm sm:text-base md:text-lg font-black text-amber-300 pointer-events-none">
+                <span>💡</span> <span>錯在乘除計算</span>
+              </span>
+              <span class="text-xs sm:text-sm text-slate-300 pointer-events-none">觀念與借位步驟正確，但商數或積算錯</span>
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-correct').addEventListener('pointerdown', (e) => { e.preventDefault(); handleSoloAnswer('correct'); });
+        document.getElementById('btn-rule').addEventListener('pointerdown', (e) => { e.preventDefault(); handleSoloAnswer('rule'); });
+        document.getElementById('btn-calc').addEventListener('pointerdown', (e) => { e.preventDefault(); handleSoloAnswer('calc'); });
+      } else if (type === 'mc') {
+        let btns = '';
+        itemData.options.forEach((opt, idx) => {
+          btns += `
+            <button id="mc-${idx}" class="w-full h-full min-h-[54px] sm:min-h-[62px] text-left px-4 py-3 rounded-2xl bg-slate-900 border-2 border-slate-700 hover:border-cyan-400 active:scale-[0.99] transition-all flex items-center justify-between text-sm sm:text-base md:text-lg font-bold shadow-md hover:bg-slate-800/90 touch-btn">
+              <span class="text-slate-100 break-words leading-snug pointer-events-none math-font">${opt}</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-800 text-cyan-400 border border-slate-600 shrink-0 ml-2 pointer-events-none">${['A','B','C','D'][idx]}</span>
+            </button>
+          `;
+        });
+        elP1Interactive.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 h-full">${btns}</div>`;
+        itemData.options.forEach((_, idx) => {
+          document.getElementById(`mc-${idx}`).addEventListener('pointerdown', (e) => { e.preventDefault(); handleSoloAnswer(idx); });
+        });
+      } else if (type === 'match') {
+        let leftCols = '';
+        itemData.left.forEach(item => {
+          leftCols += `
+            <button id="match-${item.key}" class="w-full flex-1 min-h-[44px] sm:min-h-[50px] px-3.5 py-2 rounded-2xl bg-slate-900/95 border-2 border-cyan-500/40 hover:border-cyan-400 active:scale-[0.99] transition-all flex items-center justify-start text-xs sm:text-sm md:text-base font-bold shadow touch-btn">
+              <span class="w-full leading-snug break-words pointer-events-none math-font">${item.label}</span>
+            </button>
+          `;
+        });
+
+        const shuffledRight = [...itemData.right].sort(() => Math.random() - 0.5);
+        let rightCols = '';
+        shuffledRight.forEach(item => {
+          rightCols += `
+            <button id="match-${item.key}" class="w-full flex-1 min-h-[40px] sm:min-h-[44px] px-3.5 py-1.5 rounded-2xl bg-slate-900/95 border-2 border-cyan-500/40 hover:border-cyan-400 active:scale-[0.99] transition-all flex items-center justify-start text-xs sm:text-sm md:text-base font-bold shadow touch-btn">
+              <span class="w-full leading-snug break-words pointer-events-none math-font">${item.label}</span>
+            </button>
+          `;
+        });
+
+        elP1Interactive.innerHTML = `
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 h-full items-stretch">
+            <div class="flex flex-col gap-2 h-full justify-between">${leftCols}</div>
+            <div class="flex flex-col gap-2 h-full justify-between">${rightCols}</div>
+          </div>
+        `;
+
+        itemData.left.forEach(item => {
+          document.getElementById(`match-${item.key}`).addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleSoloMatchClick('L', item.key);
+          });
+        });
+        shuffledRight.forEach(item => {
+          document.getElementById(`match-${item.key}`).addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleSoloMatchClick('R', item.key);
+          });
+        });
+      }
+    }
+
+    function handleSoloAnswer(val) {
+      if (SOLO_STATE.answered) return;
+
+      SOLO_STATE.answered = true;
+      SOLO_STATE.answerVal = val;
+      if (SOLO_STATE.timerInterval) clearInterval(SOLO_STATE.timerInterval);
+
+      const qData = SOLO_QUESTION_BANK[SOLO_STATE.roundIndex];
+      const isMatchType = (qData.type === 'match');
+
+      elP1Interactive.classList.add('pointer-events-none', 'opacity-70');
+      elP1Status.classList.remove('hidden');
+
+      const isCorrect = isMatchType ? (val === true) : (val === qData.answer);
+
+      // 高亮顯示正確與錯誤的選項按鈕，讓學生一眼看清
+      if (qData.type === 'mc') {
+        const rightBtn = document.getElementById(`mc-${qData.answer}`);
+        if (rightBtn) rightBtn.classList.add('border-emerald-400', 'bg-emerald-950/80', 'text-emerald-200');
+        if (!isCorrect && typeof val === 'number') {
+          const wrongBtn = document.getElementById(`mc-${val}`);
+          if (wrongBtn) wrongBtn.classList.add('border-rose-500', 'bg-rose-950/80', 'text-rose-200');
+        }
+      } else if (qData.type === 'tf3') {
+        const rightBtn = document.getElementById(`btn-${qData.answer}`);
+        if (rightBtn) rightBtn.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-900/60');
+        if (!isCorrect && val !== 'timeout') {
+          const wrongBtn = document.getElementById(`btn-${val}`);
+          if (wrongBtn) wrongBtn.classList.add('ring-2', 'ring-rose-500', 'bg-rose-900/60');
+        }
+      }
+
+      if (isCorrect) {
+        sound.playCorrect();
+        SOLO_STATE.streak++;
+        const streakBonus = Math.min(50, (SOLO_STATE.streak - 1) * 10);
+        const timeBonus = Math.floor(SOLO_STATE.timer * 2);
+        const earned = 100 + timeBonus + streakBonus;
+
+        SOLO_STATE.score += earned;
+        SOLO_STATE.correctCount++;
+
+        elP1Status.className = 'text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-950 border border-emerald-500 text-emerald-300 font-num';
+        elP1Status.textContent = streakBonus > 0
+          ? `🔥 ${SOLO_STATE.streak}連勝 +${earned}`
+          : `✅ 正確 +${earned}`;
+
+        elCorrectToast.classList.remove('hidden');
+        elCorrectToast.classList.add('flex');
+        elCorrectToastMsg.textContent = `🎉 太棒了！獲得 +${earned} 分，1.5 秒後自動進入下一關...`;
+
+        SOLO_STATE.autoAdvanceTimer = setTimeout(() => {
+          advanceToNextStep();
+        }, 1500);
+      } else {
+        sound.playWrong();
+        SOLO_STATE.streak = 0;
+        SOLO_STATE.score -= 50;
+
+        elP1Status.className = 'text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg bg-rose-950 border border-rose-500 text-rose-300 font-num';
+        elP1Status.textContent = val === 'timeout' ? '⏰ 時間到 -50' : '❌ 答錯 -50';
+
+        elTimerText.textContent = '⏸️ 解說中';
+        elTimerBar.className = 'h-full bg-rose-500 rounded-full w-full';
+
+        // 顯示在獨立的底部解析卡片中，完全不會遮住上方的題目與選項！
+        elP1Analysis.classList.remove('hidden');
+        elP1Analysis.classList.add('flex');
+        document.getElementById('analysis-title-text').textContent =
+          val === 'timeout' ? '⏰ 時間到！解題步驟解析：' : '🚨 答錯了！觀念診斷與解題步驟：';
+        elP1AnalysisText.innerHTML = qData.tip;
+      }
+
+      updateSoloHUD();
+    }
+
+    function handleSoloMatchClick(side, key) {
+      if (SOLO_STATE.answered) return;
+
+      if (!SOLO_STATE.selectedL && side === 'L') {
+        SOLO_STATE.selectedL = key;
+        highlightMatchBtn(key, true);
+        sound.playGrab();
+      } else if (SOLO_STATE.selectedL && side === 'L') {
+        highlightMatchBtn(SOLO_STATE.selectedL, false);
+        SOLO_STATE.selectedL = key;
+        highlightMatchBtn(key, true);
+        sound.playGrab();
+      } else if (!SOLO_STATE.selectedR && side === 'R') {
+        SOLO_STATE.selectedR = key;
+        highlightMatchBtn(key, true);
+        sound.playGrab();
+      } else if (SOLO_STATE.selectedR && side === 'R') {
+        highlightMatchBtn(SOLO_STATE.selectedR, false);
+        SOLO_STATE.selectedR = key;
+        highlightMatchBtn(key, true);
+        sound.playGrab();
+      }
+
+      if (SOLO_STATE.selectedL && SOLO_STATE.selectedR) {
+        const qData = SOLO_QUESTION_BANK[SOLO_STATE.roundIndex];
+        const isPairCorrect = (qData.matches[SOLO_STATE.selectedL] === SOLO_STATE.selectedR);
+
+        if (isPairCorrect) {
+          sound.playCorrect();
+          SOLO_STATE.selectedMatches[SOLO_STATE.selectedL] = SOLO_STATE.selectedR;
+          eliminateSoloMatchPair(SOLO_STATE.selectedL, SOLO_STATE.selectedR);
+          SOLO_STATE.selectedL = null;
+          SOLO_STATE.selectedR = null;
+
+          const requiredPairs = Object.keys(qData.matches).length;
+          if (Object.keys(SOLO_STATE.selectedMatches).length === requiredPairs) {
+            setTimeout(() => { handleSoloAnswer(true); }, 300);
+          }
+        } else {
+          const prevL = SOLO_STATE.selectedL;
+          const prevR = SOLO_STATE.selectedR;
+          SOLO_STATE.selectedL = null;
+          SOLO_STATE.selectedR = null;
+          markMatchBtnWrong(prevL);
+          markMatchBtnWrong(prevR);
+          handleSoloAnswer(false);
+        }
+      }
+    }
+
+    function highlightMatchBtn(key, active) {
+      const btn = document.getElementById(`match-${key}`);
+      if (!btn) return;
+      if (active) {
+        btn.classList.add('border-amber-400', 'bg-amber-950/50', 'scale-[1.01]');
+      } else {
+        btn.classList.remove('border-amber-400', 'bg-amber-950/50', 'scale-[1.01]');
+      }
+    }
+
+    function markMatchBtnWrong(key) {
+      const btn = document.getElementById(`match-${key}`);
+      if (!btn) return;
+      btn.classList.remove('border-amber-400', 'bg-amber-950/50', 'scale-[1.01]');
+      btn.classList.add('border-2', 'border-rose-500', 'bg-rose-950/80', 'text-rose-200');
+      if (!btn.querySelector('.wrong-pair-tag')) {
+        const tag = document.createElement('span');
+        tag.className = 'wrong-pair-tag ml-2 text-sm font-black text-rose-400 shrink-0';
+        tag.textContent = '❌';
+        btn.appendChild(tag);
+      }
+    }
+
+    function eliminateSoloMatchPair(lKey, rKey) {
+      const lBtn = document.getElementById(`match-${lKey}`);
+      const rBtn = document.getElementById(`match-${rKey}`);
+      [lBtn, rBtn].forEach(b => {
+        if (b) {
+          b.disabled = true;
+          b.classList.add('border-emerald-400', 'bg-emerald-600/40');
+          setTimeout(() => {
+            b.style.transition = 'all 0.3s ease-out';
+            b.style.opacity = '0.25';
+            b.style.pointerEvents = 'none';
+          }, 200);
+        }
+      });
+    }
+
+    function startSoloTimer() {
+      if (SOLO_STATE.timerInterval) clearInterval(SOLO_STATE.timerInterval);
+      const maxTimer = SOLO_STATE.maxTimer || 30;
+      elTimerText.textContent = `${SOLO_STATE.timer}s`;
+      elTimerBar.style.width = '100%';
+
+      SOLO_STATE.timerInterval = setInterval(() => {
+        SOLO_STATE.timer--;
+        const pct = Math.max(0, (SOLO_STATE.timer / maxTimer) * 100);
+        elTimerBar.style.width = `${pct}%`;
+        elTimerText.textContent = `${SOLO_STATE.timer}s`;
+
+        if (SOLO_STATE.timer === 5) {
+          sound.setBpm(152);
+        }
+
+        if (SOLO_STATE.timer <= 0) {
+          clearInterval(SOLO_STATE.timerInterval);
+          if (!SOLO_STATE.answered) {
+            handleSoloAnswer('timeout');
+          }
+        }
+      }, 1000);
+    }
+
+    function prevQuestion() {
+      if (SOLO_STATE.roundIndex > 0) {
+        if (SOLO_STATE.autoAdvanceTimer) clearTimeout(SOLO_STATE.autoAdvanceTimer);
+        SOLO_STATE.roundIndex--;
+        loadSoloQuestion(SOLO_STATE.roundIndex);
+      }
+    }
+    window.prevQuestion = prevQuestion;
+
+    function nextQuestion() {
+      if (mgActive) {
+        skipMiniGame();
+        return;
+      }
+      advanceToNextStep();
+    }
+    window.nextQuestion = nextQuestion;
+
+    function advanceToNextStep() {
+      if (SOLO_STATE.autoAdvanceTimer) clearTimeout(SOLO_STATE.autoAdvanceTimer);
+
+      const currentRoundNum = SOLO_STATE.roundIndex + 1;
+
+      // 每 10 題觸發一個小遊戲（第 10、20、30 題後）
+      if (currentRoundNum === 10 && SOLO_STATE.currentMiniGame < 1) {
+        SOLO_STATE.currentMiniGame = 1;
+        startMiniGameShooting();
+        return;
+      } else if (currentRoundNum === 20 && SOLO_STATE.currentMiniGame < 2) {
+        SOLO_STATE.currentMiniGame = 2;
+        startMiniGameWhack();
+        return;
+      } else if (currentRoundNum === 30 && SOLO_STATE.currentMiniGame < 3) {
+        SOLO_STATE.currentMiniGame = 3;
+        startMiniGameTaiko();
+        return;
+      }
+
+      SOLO_STATE.roundIndex++;
+      loadSoloQuestion(SOLO_STATE.roundIndex);
+    }
+    window.advanceToNextStep = advanceToNextStep;
+
+    function updateSoloHUD() {
+      elP1Total.textContent = SOLO_STATE.score;
+      elP1Acc.textContent = `${SOLO_STATE.correctCount}/30`;
+      elP1Streak.textContent = SOLO_STATE.streak;
+
+      if (SOLO_STATE.score < 0) elP1ScoreBox.classList.add('negative-score');
+      else elP1ScoreBox.classList.remove('negative-score');
+    }
+
+    /* ==========================================================================
+       4. 單人手速獎勵小遊戲（每 10 題一次：第 10 題射擊、第 20 題打地鼠、第 30 題太鼓達人）
+       ========================================================================== */
+    function openSoloMiniGameUI(title, hint) {
+      sound.setBpm(152);
+      elMgOverlay.classList.remove('hidden');
+      elMgTitle.textContent = title;
+      elMgHint.textContent = hint;
+
+      SOLO_STATE.mgTimer = 20.0;
+      SOLO_STATE.mgScore = 0;
+      elMgP1Pts.textContent = '0';
+      elMgTimer.textContent = '20.0s';
+      mgActive = true;
+
+      const rect = cvs.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = rect.width || 720;
+      const h = rect.height || 380;
+      cvs.width = w * dpr;
+      cvs.height = h * dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+      cvs.style.width = `${w}px`;
+      cvs.style.height = `${h}px`;
+
+      elMgCtrl.innerHTML = '';
+
+      if (SOLO_STATE.mgInterval) clearInterval(SOLO_STATE.mgInterval);
+      const startTime = performance.now();
+      SOLO_STATE.mgInterval = setInterval(() => {
+        const elapsed = (performance.now() - startTime) / 1000;
+        const remain = Math.max(0, 20.0 - elapsed);
+        SOLO_STATE.mgTimer = remain;
+        elMgTimer.textContent = `${remain.toFixed(1)}s`;
+
+        if (remain <= 0) {
+          clearInterval(SOLO_STATE.mgInterval);
+          finishSoloMiniGame();
+        }
+      }, 100);
+    }
+
+    function finishSoloMiniGame() {
+      mgActive = false;
+      if (mgAnimId) cancelAnimationFrame(mgAnimId);
+      elMgOverlay.classList.add('hidden');
+
+      SOLO_STATE.score += SOLO_STATE.mgScore;
+      updateSoloHUD();
+
+      const modal = document.getElementById('mg-result-modal');
+      document.getElementById('mg-res-p1').textContent = `+${SOLO_STATE.mgScore}`;
+      document.getElementById('mg-winner-announcement').innerHTML =
+        `手速獎勵分 <b class="text-cyan-400">+${SOLO_STATE.mgScore}</b> 已加入你的總分！`;
+      modal.classList.remove('hidden');
+    }
+
+    function skipMiniGame() {
+      mgActive = false;
+      if (mgAnimId) cancelAnimationFrame(mgAnimId);
+      if (SOLO_STATE.mgInterval) clearInterval(SOLO_STATE.mgInterval);
+      elMgOverlay.classList.add('hidden');
+      document.getElementById('mg-result-modal').classList.add('hidden');
+
+      if (SOLO_STATE.currentMiniGame === 3) {
+        showSoloVictory();
+      } else {
+        SOLO_STATE.roundIndex++;
+        loadSoloQuestion(SOLO_STATE.roundIndex);
+      }
+    }
+    window.skipMiniGame = skipMiniGame;
+
+    document.getElementById('btn-close-mg-result').addEventListener('click', () => {
+      document.getElementById('mg-result-modal').classList.add('hidden');
+      if (SOLO_STATE.currentMiniGame === 3) {
+        showSoloVictory();
+      } else {
+        SOLO_STATE.roundIndex++;
+        loadSoloQuestion(SOLO_STATE.roundIndex);
+      }
+    });
+
+    /* ==========================================================
+       【獎勵小遊戲 ①】（第 10 關後）：🎯 極速射擊靶場
+       ========================================================== */
+    class SoloShooter {
+      constructor(canvas, ctx) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.targets = [];
+        this.lasers = [];
+        this.effects = [];
+        this.initTargets();
+      }
+
+      initTargets() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+
+        const types = [
+          { emoji: '🎯', pts: 25, r: 28, speed: 2.6 },
+          { emoji: '🏆', pts: 50, r: 28, speed: 3.3 },
+          { emoji: '⭐', pts: 30, r: 24, speed: 2.2 },
+          { emoji: '💣', pts: -25, r: 25, speed: 2.5 }
+        ];
+
+        this.targets = [];
+        for (let i = 0; i < 6; i++) {
+          const t = types[Math.floor(Math.random() * types.length)];
+          this.targets.push({
+            x: 50 + Math.random() * (w - 100),
+            y: 45 + i * ((h - 90) / 6),
+            emoji: t.emoji,
+            pts: t.pts,
+            r: t.r,
+            vx: (Math.random() > 0.5 ? 1 : -1) * t.speed,
+            minX: 40,
+            maxX: w - 40
+          });
+        }
+      }
+
+      shoot(x, y) {
+        sound.playShoot();
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+
+        this.lasers.push({
+          startX: w * 0.5,
+          startY: h - 10,
+          endX: x,
+          endY: y,
+          color: 'rgba(6, 182, 212, 1)',
+          alpha: 1.0
+        });
+
+        let hit = false;
+        for (let i = this.targets.length - 1; i >= 0; i--) {
+          const tg = this.targets[i];
+          const dist = Math.hypot(x - tg.x, y - tg.y);
+          if (dist <= tg.r + 22) {
+            hit = true;
+            if (tg.emoji === '💣') {
+              sound.playWrong();
+              SOLO_STATE.mgScore = Math.max(0, SOLO_STATE.mgScore - 25);
+              this.effects.push({ x: tg.x, y: tg.y, text: '💥 -25', color: '#f87171', life: 25 });
+            } else {
+              sound.playCorrect();
+              SOLO_STATE.mgScore += tg.pts;
+              this.effects.push({ x: tg.x, y: tg.y, text: `+${tg.pts}`, color: '#38bdf8', life: 25 });
+            }
+            elMgP1Pts.textContent = SOLO_STATE.mgScore;
+
+            this.targets.splice(i, 1);
+            setTimeout(() => { this.respawnSingle(); }, 320);
+            break;
+          }
+        }
+
+        if (!hit) {
+          this.effects.push({ x, y, text: 'MISS', color: '#64748b', life: 15 });
+        }
+      }
+
+      respawnSingle() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+        const types = [
+          { emoji: '🎯', pts: 25, r: 28, speed: 2.6 },
+          { emoji: '🏆', pts: 50, r: 28, speed: 3.3 },
+          { emoji: '⭐', pts: 30, r: 24, speed: 2.2 },
+          { emoji: '💣', pts: -25, r: 25, speed: 2.5 }
+        ];
+        const t = types[Math.floor(Math.random() * types.length)];
+        this.targets.push({
+          x: 50 + Math.random() * (w - 100),
+          y: 45 + Math.random() * (h - 90),
+          emoji: t.emoji,
+          pts: t.pts,
+          r: t.r,
+          vx: (Math.random() > 0.5 ? 1 : -1) * t.speed,
+          minX: 40,
+          maxX: w - 40
+        });
+      }
+
+      autoShootClosest() {
+        if (this.targets.length > 0) {
+          const goodTargets = this.targets.filter(t => t.emoji !== '💣');
+          const target = goodTargets.length > 0 ? goodTargets[0] : this.targets[0];
+          this.shoot(target.x, target.y);
+        }
+      }
+
+      update() {
+        this.targets.forEach(t => {
+          t.x += t.vx;
+          if (t.x < t.minX) { t.x = t.minX; t.vx *= -1; }
+          if (t.x > t.maxX) { t.x = t.maxX; t.vx *= -1; }
+        });
+
+        for (let i = this.lasers.length - 1; i >= 0; i--) {
+          this.lasers[i].alpha -= 0.15;
+          if (this.lasers[i].alpha <= 0) this.lasers.splice(i, 1);
+        }
+
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          this.effects[i].y -= 1.2;
+          this.effects[i].life--;
+          if (this.effects[i].life <= 0) this.effects.splice(i, 1);
+        }
+      }
+
+      draw() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+
+        this.ctx.fillStyle = '#060d1b';
+        this.ctx.fillRect(0, 0, w, h);
+
+        this.ctx.strokeStyle = 'rgba(6, 182, 212, 0.2)';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        this.ctx.arc(w * 0.5, h / 2, 95, 0, Math.PI * 2);
+        this.ctx.stroke();
+
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.font = '34px sans-serif';
+        this.targets.forEach(t => this.ctx.fillText(t.emoji, t.x, t.y));
+
+        this.lasers.forEach(l => {
+          this.ctx.strokeStyle = l.color;
+          this.ctx.lineWidth = 4;
+          this.ctx.beginPath();
+          this.ctx.moveTo(l.startX, l.startY);
+          this.ctx.lineTo(l.endX, l.endY);
+          this.ctx.stroke();
+        });
+
+        this.effects.forEach(ef => {
+          this.ctx.fillStyle = ef.color;
+          this.ctx.font = 'bold 22px sans-serif';
+          this.ctx.fillText(ef.text, ef.x, ef.y);
+        });
+      }
+    }
+
+    let soloShooter = null;
+
+    function startMiniGameShooting() {
+      SOLO_STATE.currentMiniGame = 1;
+      openSoloMiniGameUI(
+        "【第 10 關獎勵戰】🎯 極速射擊靶場",
+        "直接點擊畫面目標或按空白鍵／下方按鈕開火（小心避開炸彈 💣）！"
+      );
+
+      soloShooter = new SoloShooter(cvs, ctx);
+
+      cvs.onpointerdown = (e) => {
+        e.preventDefault();
+        const r = cvs.getBoundingClientRect();
+        soloShooter.shoot(e.clientX - r.left, e.clientY - r.top);
+      };
+
+      elMgCtrl.innerHTML = `
+        <button id="btn-p1-shoot" class="w-full max-w-md py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-black text-base sm:text-lg border-2 border-cyan-300 shadow-xl active:scale-95 touch-btn flex items-center justify-center gap-2">
+          <span>🚀 雷射瞄準開火 [Space]</span>
+        </button>
+      `;
+
+      document.getElementById('btn-p1-shoot').onpointerdown = (e) => { e.preventDefault(); soloShooter.autoShootClosest(); };
+
+      function shootLoop() {
+        if (!mgActive) return;
+        soloShooter.update();
+        soloShooter.draw();
+        mgAnimId = requestAnimationFrame(shootLoop);
+      }
+      mgAnimId = requestAnimationFrame(shootLoop);
+    }
+    window.startMiniGameShooting = startMiniGameShooting;
+
+    /* ==========================================================
+       【獎勵小遊戲 ②】（第 20 關後）：🔨 瘋狂打地鼠擂台
+       ========================================================== */
+    class SoloWhack {
+      constructor(canvas, ctx) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.holes = [];
+        this.effects = [];
+        this.popTimer = 0;
+        this.initHoles();
+      }
+
+      initHoles() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+        this.holes = [];
+
+        // 2排 × 3列共 6 個大地鼠洞，電腦滑鼠與 iPad 手指都超好點
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            this.holes.push({
+              x: (w / 3) * (c + 0.5),
+              y: 65 + r * (h * 0.42) + (h * 0.18),
+              rx: Math.min(68, w * 0.12),
+              ry: 24,
+              mole: null
+            });
+          }
+        }
+      }
+
+      spawnMole() {
+        const avail = this.holes.filter(h => !h.mole);
+        if (avail.length > 0 && Math.random() < 0.75) {
+          const h = avail[Math.floor(Math.random() * avail.length)];
+          const types = [
+            { emoji: '🐹', pts: 25 },
+            { emoji: '👑', pts: 50 },
+            { emoji: '💎', pts: 40 },
+            { emoji: '💣', pts: -25 }
+          ];
+          const m = types[Math.floor(Math.random() * types.length)];
+          h.mole = { emoji: m.emoji, pts: m.pts, life: 36, maxLife: 36 };
+        }
+      }
+
+      hit(x, y) {
+        sound.playHammer();
+        for (let i = 0; i < this.holes.length; i++) {
+          const h = this.holes[i];
+          if (h.mole) {
+            const dist = Math.hypot(x - h.x, y - (h.y - 14));
+            if (dist <= 56) {
+              const m = h.mole;
+              if (m.emoji === '💣') {
+                sound.playWrong();
+                SOLO_STATE.mgScore = Math.max(0, SOLO_STATE.mgScore - 25);
+                this.effects.push({ x: h.x, y: h.y - 28, text: '💥 -25', color: '#f87171', life: 25 });
+              } else {
+                sound.playCorrect();
+                SOLO_STATE.mgScore += m.pts;
+                this.effects.push({ x: h.x, y: h.y - 28, text: `🔨 +${m.pts}`, color: '#38bdf8', life: 25 });
+              }
+              elMgP1Pts.textContent = SOLO_STATE.mgScore;
+              h.mole = null;
+              break;
+            }
+          }
+        }
+      }
+
+      update() {
+        this.popTimer++;
+        if (this.popTimer % 14 === 0) {
+          this.spawnMole();
+        }
+
+        this.holes.forEach(h => {
+          if (h.mole) {
+            h.mole.life--;
+            if (h.mole.life <= 0) h.mole = null;
+          }
+        });
+
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          this.effects[i].y -= 1.3;
+          this.effects[i].life--;
+          if (this.effects[i].life <= 0) this.effects.splice(i, 1);
+        }
+      }
+
+      draw() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+
+        this.ctx.fillStyle = '#06131a';
+        this.ctx.fillRect(0, 0, w, h);
+
+        this.holes.forEach(hole => {
+          this.ctx.fillStyle = '#0c2738';
+          this.ctx.beginPath();
+          this.ctx.ellipse(hole.x, hole.y, hole.rx, hole.ry, 0, 0, Math.PI * 2);
+          this.ctx.fill();
+
+          this.ctx.fillStyle = '#04090f';
+          this.ctx.beginPath();
+          this.ctx.ellipse(hole.x, hole.y, hole.rx * 0.85, hole.ry * 0.75, 0, 0, Math.PI * 2);
+          this.ctx.fill();
+
+          if (hole.mole) {
+            const ratio = Math.sin((hole.mole.life / hole.mole.maxLife) * Math.PI);
+            const moleY = hole.y - 14 - ratio * 20;
+            this.ctx.font = '38px sans-serif';
+            this.ctx.textAlign = 'center';
+            this.ctx.textBaseline = 'middle';
+            this.ctx.fillText(hole.mole.emoji, hole.x, moleY);
+          }
+        });
+
+        this.effects.forEach(ef => {
+          this.ctx.fillStyle = ef.color;
+          this.ctx.font = 'bold 24px sans-serif';
+          this.ctx.fillText(ef.text, ef.x, ef.y);
+        });
+      }
+    }
+
+    let soloWhack = null;
+
+    function startMiniGameWhack() {
+      SOLO_STATE.currentMiniGame = 2;
+      openSoloMiniGameUI(
+        "【第 20 關獎勵戰】🔨 瘋狂打地鼠擂台",
+        "直接點擊冒出來的地鼠、皇冠與鑽石（小心炸彈 💣）！"
+      );
+
+      soloWhack = new SoloWhack(cvs, ctx);
+
+      cvs.onpointerdown = (e) => {
+        e.preventDefault();
+        const r = cvs.getBoundingClientRect();
+        soloWhack.hit(e.clientX - r.left, e.clientY - r.top);
+      };
+
+      elMgCtrl.innerHTML = `
+        <div class="w-full max-w-md bg-cyan-950/70 border border-cyan-700 px-4 py-2.5 rounded-2xl text-cyan-300 text-center text-xs sm:text-sm font-bold">
+          👆 直接點擊上方 6 個地鼠洞敲擊加分！
+        </div>
+      `;
+
+      function whackLoop() {
+        if (!mgActive) return;
+        soloWhack.update();
+        soloWhack.draw();
+        mgAnimId = requestAnimationFrame(whackLoop);
+      }
+      mgAnimId = requestAnimationFrame(whackLoop);
+    }
+    window.startMiniGameWhack = startMiniGameWhack;
+
+    /* ==========================================================
+       【獎勵小遊戲 ③】（第 30 關後）：🥁 單人太鼓達人（三色三打擊點）
+       ========================================================== */
+    class SoloTaiko {
+      constructor(canvas, ctx) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.notes = [];
+        this.combo = 0;
+        this.drumFlashType = null;
+        this.drumFlashTimer = 0;
+        this.hitFlashType = null;
+        this.hitFlashTimer = 0;
+        this.nextSpawnFrame = 20;
+        this.effects = [];
+        this.frame = 0;
+        this.spawnNote();
+      }
+
+      spawnNote() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const types = ['don', 'ka', 'gold'];
+        const type = types[Math.floor(Math.random() * types.length)];
+
+        const speed = 4.2 + Math.min(1.6, this.combo * 0.08);
+        this.notes.push({
+          x: w - 35,
+          type: type,
+          speed: speed,
+          hit: false
+        });
+
+        const minGapFrames = Math.ceil(135 / speed);
+        this.nextSpawnFrame = this.frame + minGapFrames + Math.floor(Math.random() * 16);
+      }
+
+      hit(inputType) {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const h = rect.height || 380;
+        const hitX = 95;
+        const trackY = h * 0.42;
+
+        if (inputType === 'don') sound.playTaikoDon();
+        else if (inputType === 'ka') sound.playTaikoKa();
+        else sound.playTaikoGold();
+
+        this.drumFlashType = inputType;
+        this.drumFlashTimer = 12;
+        this.hitFlashType = inputType;
+        this.hitFlashTimer = 12;
+
+        let targetIdx = -1;
+        let frontMostX = Infinity;
+        for (let i = 0; i < this.notes.length; i++) {
+          const n = this.notes[i];
+          if (n.hit) continue;
+          if (n.x >= hitX - 36 && n.x <= hitX + 60 && n.x < frontMostX) {
+            frontMostX = n.x;
+            targetIdx = i;
+          }
+        }
+
+        if (targetIdx !== -1) {
+          const note = this.notes[targetIdx];
+          const bestDist = Math.abs(note.x - hitX);
+          const typeMatches = (note.type === inputType);
+
+          if (typeMatches) {
+            note.hit = true;
+            this.notes.splice(targetIdx, 1);
+            this.combo++;
+
+            const isPerfect = (bestDist <= 26);
+            const basePts = isPerfect ? 60 : 40;
+            const comboBonus = Math.min(40, Math.floor(this.combo / 3) * 5);
+            const totalPts = basePts + comboBonus;
+
+            SOLO_STATE.mgScore += totalPts;
+            elMgP1Pts.textContent = SOLO_STATE.mgScore;
+
+            if (isPerfect) sound.playBeatPerfect();
+
+            this.effects.push({
+              x: hitX + 25,
+              y: trackY - 45,
+              text: isPerfect ? `🌟 良! +${totalPts}` : `✨ 可! +${totalPts}`,
+              color: isPerfect ? '#fde047' : '#4ade80',
+              life: 24
+            });
+          } else {
+            note.hit = true;
+            this.notes.splice(targetIdx, 1);
+            sound.playWrong();
+            this.combo = 0;
+            const wrongTips = {
+              don: '❌ 紅音符按🔴紅咚！',
+              ka: '❌ 藍音符按🔵藍咔！',
+              gold: '❌ 黃音符按🟡黃轟！'
+            };
+            this.effects.push({
+              x: hitX + 45,
+              y: trackY - 45,
+              text: wrongTips[note.type],
+              color: '#f87171',
+              life: 22
+            });
+          }
+        }
+      }
+
+      update() {
+        this.frame++;
+        const hitX = 95;
+
+        if (this.frame >= this.nextSpawnFrame) {
+          this.spawnNote();
+        }
+
+        for (let i = this.notes.length - 1; i >= 0; i--) {
+          const n = this.notes[i];
+          n.x -= n.speed;
+          if (n.x < hitX - 38) {
+            this.notes.splice(i, 1);
+            this.combo = 0;
+          }
+        }
+
+        if (this.drumFlashTimer > 0) this.drumFlashTimer--;
+        if (this.hitFlashTimer > 0) this.hitFlashTimer--;
+
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          this.effects[i].y -= 1.3;
+          this.effects[i].life--;
+          if (this.effects[i].life <= 0) this.effects.splice(i, 1);
+        }
+      }
+
+      drawRoundRect(x, y, w, h, r) {
+        this.ctx.beginPath();
+        this.ctx.moveTo(x + r, y);
+        this.ctx.lineTo(x + w - r, y);
+        this.ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.ctx.lineTo(x + w, y + h - r);
+        this.ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.ctx.lineTo(x + r, y + h);
+        this.ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.ctx.lineTo(x, y + r);
+        this.ctx.quadraticCurveTo(x, y, x + r, y);
+        this.ctx.closePath();
+      }
+
+      draw() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = rect.width || 720;
+        const h = rect.height || 380;
+        const ctx = this.ctx;
+        const trackY = h * 0.42;
+        const hitX = 95;
+        const padY = h * 0.77;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#2a0a0e');
+        bgGrad.addColorStop(1, '#120709');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 祭典燈籠
+        for (let i = 0; i < 8; i++) {
+          const lx = (w / 8) * (i + 0.5);
+          ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#f59e0b';
+          ctx.beginPath();
+          ctx.ellipse(lx, 16, 11, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // 頂部狀態欄
+        ctx.fillStyle = 'rgba(8, 51, 68, 0.9)';
+        this.drawRoundRect(20, 36, w - 40, 30, 10);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🥁 時間大師太鼓道場', 32, 51);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`🔥 連擊 COMBO ${this.combo}`, w - 32, 51);
+
+        // 軌道
+        ctx.fillStyle = '#1e1b18';
+        this.drawRoundRect(24, trackY - 36, w - 48, 72, 36);
+        ctx.fill();
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const colorMap = {
+          don: { fill: '#ef4444', stroke: 'rgba(239, 68, 68, 0.35)', label: '咚' },
+          ka: { fill: '#0ea5e9', stroke: 'rgba(14, 165, 233, 0.35)', label: '咔' },
+          gold: { fill: '#eab308', stroke: 'rgba(234, 179, 8, 0.35)', label: '轟' }
+        };
+
+        // 判定圈
+        const activeStyle = (this.hitFlashTimer > 0 && colorMap[this.hitFlashType]) ? colorMap[this.hitFlashType] : null;
+        ctx.strokeStyle = activeStyle ? activeStyle.fill : '#fde047';
+        ctx.lineWidth = activeStyle ? 6 : 4;
+        ctx.beginPath();
+        ctx.arc(hitX, trackY, 28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = activeStyle ? activeStyle.stroke : 'rgba(253, 224, 71, 0.15)';
+        ctx.beginPath();
+        ctx.arc(hitX, trackY, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 音符
+        this.notes.forEach(n => {
+          const style = colorMap[n.type] || colorMap.don;
+          ctx.fillStyle = style.fill;
+          ctx.beginPath();
+          ctx.arc(n.x, trackY, 23, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 17px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(style.label, n.x, trackY);
+        });
+
+        // 三色三打擊點大圓鼓
+        const pads = [
+          { type: 'don', label: '咚', sub: '紅打擊點 [A/1]', fill: '#ef4444', dark: '#7f1d1d', glow: '#fca5a5' },
+          { type: 'ka', label: '咔', sub: '藍打擊點 [S/2]', fill: '#0ea5e9', dark: '#0c4a6e', glow: '#7dd3fc' },
+          { type: 'gold', label: '轟', sub: '黃打擊點 [D/3]', fill: '#eab308', dark: '#713f12', glow: '#fef08a' }
+        ];
+        const colW = (w - 40) / 3;
+        const padR = Math.min(38, Math.max(26, colW * 0.25));
+
+        pads.forEach((pad, idx) => {
+          const cx = 20 + colW * (idx + 0.5);
+          const isFlashing = (this.drumFlashTimer > 0 && this.drumFlashType === pad.type);
+          const scale = isFlashing ? 1.14 : 1.0;
+
+          ctx.save();
+          ctx.translate(cx, padY);
+          ctx.scale(scale, scale);
+
+          if (isFlashing) {
+            ctx.fillStyle = pad.glow;
+            ctx.globalAlpha = 0.35;
+            ctx.beginPath();
+            ctx.arc(0, 0, padR + 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.fillStyle = pad.dark;
+          ctx.beginPath();
+          ctx.arc(0, 4, padR + 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = pad.fill;
+          ctx.beginPath();
+          ctx.arc(0, 0, padR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = isFlashing ? '#ffffff' : 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = isFlashing ? 4 : 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 20px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pad.label, 0, -4);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
+          ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+          ctx.fillText(pad.sub, 0, 16);
+
+          ctx.restore();
+        });
+
+        this.effects.forEach(ef => {
+          ctx.fillStyle = '#000000';
+          ctx.font = '900 19px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ef.text, ef.x + 1.5, ef.y + 1.5);
+          ctx.fillStyle = ef.color;
+          ctx.fillText(ef.text, ef.x, ef.y);
+        });
+      }
+    }
+
+    let soloTaiko = null;
+
+    function startMiniGameTaiko() {
+      SOLO_STATE.currentMiniGame = 3;
+      sound.setBpm(148);
+      openSoloMiniGameUI(
+        "【第 30 關壓軸獎勵戰】🥁 太鼓達人（三色三打擊點）",
+        "音符進入判定圈時對應顏色打擊：【🔴紅咚】【🔵藍咔】【🟡黃轟】！"
+      );
+
+      soloTaiko = new SoloTaiko(cvs, ctx);
+
+      cvs.onpointerdown = (e) => {
+        e.preventDefault();
+        const r = cvs.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const third = r.width / 3;
+        if (x < third) soloTaiko.hit('don');
+        else if (x < third * 2) soloTaiko.hit('ka');
+        else soloTaiko.hit('gold');
+      };
+
+      elMgCtrl.innerHTML = `
+        <div class="w-full max-w-2xl flex items-center justify-between gap-2.5 p-2 rounded-2xl bg-slate-900/90 border-2 border-amber-500/60 shadow-lg">
+          <button id="taiko-don" class="flex-1 py-3 sm:py-3.5 rounded-xl bg-gradient-to-b from-rose-500 to-red-700 hover:from-rose-400 text-white font-black text-sm sm:text-lg border-2 border-rose-200 shadow-lg active:scale-90 touch-btn">
+            🔴 紅咚 <span class="text-xs block text-rose-100 leading-none mt-0.5">[A / 1 / ←]</span>
+          </button>
+          <button id="taiko-ka" class="flex-1 py-3 sm:py-3.5 rounded-xl bg-gradient-to-b from-sky-400 to-blue-700 hover:from-sky-300 text-white font-black text-sm sm:text-lg border-2 border-sky-200 shadow-lg active:scale-90 touch-btn">
+            🔵 藍咔 <span class="text-xs block text-sky-100 leading-none mt-0.5">[S / 2 / ↓]</span>
+          </button>
+          <button id="taiko-gold" class="flex-1 py-3 sm:py-3.5 rounded-xl bg-gradient-to-b from-amber-400 to-yellow-600 hover:from-amber-300 text-white font-black text-sm sm:text-lg border-2 border-yellow-100 shadow-lg active:scale-90 touch-btn">
+            🟡 黃轟 <span class="text-xs block text-yellow-100 leading-none mt-0.5">[D / 3 / →]</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('taiko-don').onpointerdown = (e) => { e.preventDefault(); soloTaiko.hit('don'); };
+      document.getElementById('taiko-ka').onpointerdown = (e) => { e.preventDefault(); soloTaiko.hit('ka'); };
+      document.getElementById('taiko-gold').onpointerdown = (e) => { e.preventDefault(); soloTaiko.hit('gold'); };
+
+      function taikoLoop() {
+        if (!mgActive) return;
+        soloTaiko.update();
+        soloTaiko.draw();
+        mgAnimId = requestAnimationFrame(taikoLoop);
+      }
+      mgAnimId = requestAnimationFrame(taikoLoop);
+    }
+    window.startMiniGameTaiko = startMiniGameTaiko;
+
+    /* ==========================================================
+       5. 終局 30 關單人結算 ＋ 通關榮譽抽抽樂
+       ========================================================== */
+    let lotterySpun = false;
+
+    function showSoloVictory() {
+      sound.stopBgm();
+      const finalModal = document.getElementById('final-modal');
+      finalModal.classList.remove('hidden');
+
+      document.getElementById('final-p1-total').textContent = SOLO_STATE.score;
+      document.getElementById('final-p1-acc').textContent = `${SOLO_STATE.correctCount}/30`;
+
+      const quoteEl = document.getElementById('final-summary-quote');
+      const spinBtn = document.getElementById('btn-spin-lottery');
+
+      lotterySpun = false;
+      spinBtn.disabled = false;
+      spinBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      [0, 1, 2].forEach(idx => {
+        const slot = document.getElementById(`lottery-slot-${idx}`);
+        slot.className = 'p-2.5 sm:p-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 transition-all duration-150 flex flex-col items-center justify-center';
+      });
+      document.getElementById('lottery-result-text').textContent = '點擊下方按鈕抽出你的通關榮譽獎勵！';
+
+      if (SOLO_STATE.correctCount >= 26) {
+        quoteEl.innerHTML = `🌟 <b>神級時間大師！</b>答對 <b class="text-emerald-400">${SOLO_STATE.correctCount}</b> 題，總分 <b class="text-cyan-400">${SOLO_STATE.score}</b> 分！間隔數、24時制與工程工時計算難不倒你！`;
+      } else if (SOLO_STATE.correctCount >= 18) {
+        quoteEl.innerHTML = `👏 <b>表現優異！</b>答對 <b class="text-emerald-400">${SOLO_STATE.correctCount}</b> 題，總分 <b class="text-cyan-400">${SOLO_STATE.score}</b> 分！繼續保持細心審題的習慣！`;
+      } else {
+        quoteEl.innerHTML = `💪 <b>順利完賽！</b>答對 <b class="text-emerald-400">${SOLO_STATE.correctCount}</b> 題，總分 <b class="text-cyan-400">${SOLO_STATE.score}</b> 分！多練習幾次借位與間隔計算會更厲害喔！`;
+      }
+      sound.playCorrect();
+    }
+
+    function spinWinnerLottery() {
+      if (lotterySpun) return;
+      lotterySpun = true;
+
+      const spinBtn = document.getElementById('btn-spin-lottery');
+      const resText = document.getElementById('lottery-result-text');
+      spinBtn.disabled = true;
+      spinBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      spinBtn.textContent = '🎰 幸運輪盤轉動中...';
+      resText.textContent = '緊張時刻！究竟會抽出哪一個獎項呢？';
+
+      const rand = Math.random();
+      let targetIdx = 1;
+      if (rand < 0.12) {
+        targetIdx = 0;
+      } else if (rand < 0.56) {
+        targetIdx = 1;
+      } else {
+        targetIdx = 2;
+      }
+
+      const totalSteps = 18 + targetIdx;
+      let currentStep = 0;
+
+      function stepMarquee() {
+        const activeIdx = currentStep % 3;
+        [0, 1, 2].forEach(i => {
+          const el = document.getElementById(`lottery-slot-${i}`);
+          if (i === activeIdx) {
+            el.className = 'p-2.5 sm:p-3 rounded-xl bg-amber-500/30 border-2 border-amber-300 scale-105 shadow-lg transition-all duration-100 flex flex-col items-center justify-center';
+          } else {
+            el.className = 'p-2.5 sm:p-3 rounded-xl bg-slate-800/70 border-2 border-slate-700 opacity-60 transition-all duration-100 flex flex-col items-center justify-center';
+          }
+        });
+
+        sound.playStep(activeIdx);
+
+        if (currentStep >= totalSteps) {
+          const winEl = document.getElementById(`lottery-slot-${targetIdx}`);
+          winEl.className = 'p-2.5 sm:p-3 rounded-xl bg-gradient-to-b from-amber-500/40 to-yellow-600/30 border-2 border-amber-300 scale-110 shadow-2xl glow-gold transition-all duration-300 flex flex-col items-center justify-center';
+
+          if (targetIdx === 0) {
+            sound.playBeatPerfect();
+            resText.innerHTML = `🎊 <span class="text-rose-300 text-sm sm:text-base font-black">天選之人！抽中稀有特獎【🎟️ 減功課】！</span>請向老師兌換減功課一次！`;
+          } else if (targetIdx === 1) {
+            sound.playCorrect();
+            resText.innerHTML = `✨ <span class="text-cyan-300 text-sm sm:text-base font-black">恭喜抽中【🌟 你真棒】！</span>時間應用實力一級棒！`;
+          } else {
+            sound.playCorrect();
+            resText.innerHTML = `🔥 <span class="text-emerald-300 text-sm sm:text-base font-black">恭喜抽中【💪 繼續加油】！</span>保持這股衝勁，下次挑戰滿分！`;
+          }
+          spinBtn.textContent = '✅ 抽獎完成';
+          return;
+        }
+
+        currentStep++;
+        const delay = 75 + Math.pow(currentStep, 1.55) * 6;
+        setTimeout(stepMarquee, delay);
+      }
+
+      stepMarquee();
+    }
+    window.spinWinnerLottery = spinWinnerLottery;
+
+    /* ==========================================================
+       6. 鍵盤事件監聽 (單人操作更直覺)
+       ========================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '[' || e.key === 'PageUp') prevQuestion();
+      if (e.key === ']' || e.key === 'PageDown') nextQuestion();
+
+      if (mgActive && SOLO_STATE.currentMiniGame === 1 && soloShooter) {
+        if (e.key === ' ' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          soloShooter.autoShootClosest();
+        }
+        return;
+      }
+
+      if (mgActive && SOLO_STATE.currentMiniGame === 3 && soloTaiko) {
+        if (e.key === 'a' || e.key === 'A' || e.key === '1' || e.key === 'ArrowLeft') { e.preventDefault(); soloTaiko.hit('don'); }
+        if (e.key === 's' || e.key === 'S' || e.key === '2' || e.key === 'ArrowDown') { e.preventDefault(); soloTaiko.hit('ka'); }
+        if (e.key === 'd' || e.key === 'D' || e.key === '3' || e.key === 'ArrowRight') { e.preventDefault(); soloTaiko.hit('gold'); }
+        return;
+      }
+
+      const q = SOLO_QUESTION_BANK[SOLO_STATE.roundIndex];
+      if (!q) return;
+
+      if (SOLO_STATE.answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        advanceToNextStep();
+        return;
+      }
+
+      if (!SOLO_STATE.answered) {
+        if (q.type === 'tf3') {
+          if (e.key === '1') handleSoloAnswer('correct');
+          if (e.key === '2') handleSoloAnswer('rule');
+          if (e.key === '3') handleSoloAnswer('calc');
+        } else if (q.type === 'mc') {
+          if (e.key === '1' || e.key === 'a' || e.key === 'A') handleSoloAnswer(0);
+          if (e.key === '2' || e.key === 'b' || e.key === 'B') handleSoloAnswer(1);
+          if (e.key === '3' || e.key === 'c' || e.key === 'C') handleSoloAnswer(2);
+          if (e.key === '4' || e.key === 'd' || e.key === 'D') handleSoloAnswer(3);
+        }
+      }
+    });
+
+    window.addEventListener('contextmenu', e => e.preventDefault());
+  </script>
+</body>
+</html>
