@@ -137,7 +137,8 @@
 
 <footer>
   <div class="foot-slogan">永遠要記得 你/妳是最棒的👍👍👍</div>
-  五年級國語・數學互動教學遊戲
+  五年級國語・數學互動教學遊戲<br>
+  <span style="font-size:.8rem">背景音樂："Monkeys Spinning Monkeys" Kevin MacLeod (incompetech.com)，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
 </footer>
 
 <button class="music-btn" id="musicBtn" type="button" aria-pressed="false">🎵 播放音樂</button>
@@ -251,50 +252,20 @@ document.getElementById("startBtn").addEventListener("click", ()=>
   document.getElementById("islands").scrollIntoView({behavior:"smooth"}));
 document.getElementById("searchInput").addEventListener("input", e=>render(e.target.value));
 
-/* 背景音樂：WebAudio 即時合成的原創輕快旋律，無版權音樂檔 */
+/* 背景音樂：Kevin MacLeod "Monkeys Spinning Monkeys"（CC BY 4.0，署名見頁尾） */
 const musicBtn = document.getElementById("musicBtn");
-let audioCtx = null, musicTimer = null, musicStep = 0, musicOn = false, musicPausedByGame = false, musicWanted = true;
-const MELODY = [523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,
-  523.25,587.33,659.25,587.33,523.25,440,523.25,0,
-  698.46,659.25,587.33,659.25,783.99,659.25,587.33,523.25,
-  587.33,659.25,783.99,880,783.99,659.25,587.33,0];
-const BASS = [130.81,174.61,196,130.81];
-function playNote(freq, time, dur, vol, type){
-  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.type = type; osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0, time);
-  gain.gain.linearRampToValueAtTime(vol, time + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-  osc.connect(gain).connect(audioCtx.destination);
-  osc.start(time); osc.stop(time + dur + 0.05);
-}
-function scheduleStep(){
-  const t = audioCtx.currentTime + 0.05;
-  const note = MELODY[musicStep % MELODY.length];
-  if(note) playNote(note, t, 0.34, 0.10, "triangle");
-  if(musicStep % 8 === 0) playNote(BASS[(musicStep / 8) % 4], t, 1.4, 0.07, "sine");
-  if(musicStep % 4 === 2) playNote(1567.98, t, 0.12, 0.025, "sine");
-  musicStep++;
-}
+const bgm = new Audio("https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fe/Monkeys_Spinning_Monkeys_by_Kevin_MacLeod.ogg/Monkeys_Spinning_Monkeys_by_Kevin_MacLeod.ogg.mp3");
+bgm.loop = true; bgm.volume = 0.35; bgm.preload = "auto";
+let musicOn = false, musicPausedByGame = false, musicWanted = true;
 function setMusicUI(){
   musicBtn.textContent = musicOn ? "⏸ 停止音樂" : "🎵 播放音樂";
   musicBtn.classList.toggle("playing", musicOn);
   musicBtn.setAttribute("aria-pressed", String(musicOn));
 }
 function startMusic(){
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  audioCtx.resume();
-  if(musicTimer) return;
-  scheduleStep();
-  musicTimer = setInterval(scheduleStep, 340);
-  musicOn = true; setMusicUI();
-  /* 瀏覽器擋自動播放時 AudioContext 會停在 suspended，先回復未播放狀態等第一次點擊 */
-  setTimeout(()=>{ if(audioCtx && audioCtx.state !== "running" && !musicPausedByGame) stopMusic(); }, 300);
+  bgm.play().then(()=>{ musicOn = true; setMusicUI(); }).catch(()=>{ musicOn = false; setMusicUI(); });
 }
-function stopMusic(){
-  clearInterval(musicTimer); musicTimer = null;
-  musicOn = false; setMusicUI();
-}
+function stopMusic(){ bgm.pause(); musicOn = false; setMusicUI(); }
 musicBtn.addEventListener("click", e=>{ e.stopPropagation(); musicPausedByGame = false; if(musicOn){ musicWanted = false; stopMusic(); } else { musicWanted = true; startMusic(); } });
 /* 進站先試自動播放；被瀏覽器擋下時，學生第一次點任何地方就自動開始 */
 startMusic();
