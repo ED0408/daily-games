@@ -84,6 +84,10 @@
   .stage .bar button{border:none;border-radius:10px;padding:10px 16px;font-weight:900;font-size:.95rem;background:rgba(255,255,255,.14);color:#fff}
   .stage .bar button.back{background:var(--coral);box-shadow:0 3px 0 #C23B38}
   .stage iframe{flex:1;width:100%;border:none;background:#fff}
+  /* 背景音樂按鈕 */
+  .music-btn{position:fixed;right:16px;bottom:16px;z-index:50;border:2px solid #fff;border-radius:999px;padding:12px 18px;background:var(--coral);color:#fff;font-size:1rem;font-weight:900;box-shadow:0 5px 0 #C23B38,0 10px 22px rgba(0,0,0,.25)}
+  .music-btn.playing{background:var(--teal);box-shadow:0 5px 0 #157A67,0 10px 22px rgba(0,0,0,.25)}
+  .music-btn:active{transform:translateY(3px)}
   @media (max-width:560px){
     .challenges{grid-template-columns:1fr 1fr}
     .card{padding:34px 16px 20px}
@@ -224,6 +228,7 @@ const stage = document.getElementById("stage");
 const frame = document.getElementById("gameFrame");
 let current = "";
 function openGame(code, title){
+  if(musicOn){ stopMusic(); musicPausedByGame = true; }
   current = code;
   document.getElementById("stageTitle").textContent = title;
   frame.src = code + ".html";
@@ -233,6 +238,7 @@ function openGame(code, title){
 }
 function closeGame(){
   stage.classList.remove("open");
+  if(musicPausedByGame){ musicPausedByGame = false; startMusic(); }
   frame.src = "about:blank";
   document.body.style.overflow = "";
 }
@@ -244,8 +250,61 @@ document.getElementById("startBtn").addEventListener("click", ()=>
   document.getElementById("islands").scrollIntoView({behavior:"smooth"}));
 document.getElementById("searchInput").addEventListener("input", e=>render(e.target.value));
 
+/* 背景音樂：WebAudio 即時合成的原創輕快旋律，無版權音樂檔 */
+const musicBtn = document.getElementById("musicBtn");
+let audioCtx = null, musicTimer = null, musicStep = 0, musicOn = false, musicPausedByGame = false, musicWanted = true;
+const MELODY = [523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,
+  523.25,587.33,659.25,587.33,523.25,440,523.25,0,
+  698.46,659.25,587.33,659.25,783.99,659.25,587.33,523.25,
+  587.33,659.25,783.99,880,783.99,659.25,587.33,0];
+const BASS = [130.81,174.61,196,130.81];
+function playNote(freq, time, dur, vol, type){
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(vol, time + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(time); osc.stop(time + dur + 0.05);
+}
+function scheduleStep(){
+  const t = audioCtx.currentTime + 0.05;
+  const note = MELODY[musicStep % MELODY.length];
+  if(note) playNote(note, t, 0.34, 0.10, "triangle");
+  if(musicStep % 8 === 0) playNote(BASS[(musicStep / 8) % 4], t, 1.4, 0.07, "sine");
+  if(musicStep % 4 === 2) playNote(1567.98, t, 0.12, 0.025, "sine");
+  musicStep++;
+}
+function setMusicUI(){
+  musicBtn.textContent = musicOn ? "⏸ 停止音樂" : "🎵 播放音樂";
+  musicBtn.classList.toggle("playing", musicOn);
+  musicBtn.setAttribute("aria-pressed", String(musicOn));
+}
+function startMusic(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  if(musicTimer) return;
+  scheduleStep();
+  musicTimer = setInterval(scheduleStep, 340);
+  musicOn = true; setMusicUI();
+  /* 瀏覽器擋自動播放時 AudioContext 會停在 suspended，先回復未播放狀態等第一次點擊 */
+  setTimeout(()=>{ if(audioCtx && audioCtx.state !== "running" && !musicPausedByGame) stopMusic(); }, 300);
+}
+function stopMusic(){
+  clearInterval(musicTimer); musicTimer = null;
+  musicOn = false; setMusicUI();
+}
+musicBtn.addEventListener("click", e=>{ e.stopPropagation(); musicPausedByGame = false; if(musicOn){ musicWanted = false; stopMusic(); } else { musicWanted = true; startMusic(); } });
+/* 進站先試自動播放；被瀏覽器擋下時，學生第一次點任何地方就自動開始 */
+startMusic();
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev, e=>{
+  if(e.target && e.target.closest && e.target.closest("#musicBtn")) return;
+  if(musicWanted && !musicOn && !musicPausedByGame && !stage.classList.contains("open")) startMusic();
+}));
+
 render("");
 updateStars();
 </script>
+<button class="music-btn" id="musicBtn" type="button" aria-pressed="false">🎵 播放音樂</button>
 </body>
 </html>
