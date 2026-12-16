@@ -21,8 +21,8 @@
   /* 頂部導覽 */
   .nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid #F0E4C8}
   .nav .logo{width:40px;height:40px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 3px 0 #157A67}
-  .nav .name{font-size:1.25rem;font-weight:900;letter-spacing:.02em}
-  .nav .stars{margin-left:auto;background:#FFF3D6;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font-weight:900;font-size:.95rem}
+  .nav .name{font-size:1.25rem;font-weight:900;letter-spacing:.02em;white-space:nowrap}
+  .nav .stars{margin-left:auto;white-space:nowrap;flex:none;background:#FFF3D6;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font-weight:900;font-size:.95rem}
 
   /* Hero */
   .hero{text-align:center;padding:56px 20px 64px;background:
@@ -89,9 +89,12 @@
   .music-btn.playing{background:var(--teal);box-shadow:0 5px 0 #157A67,0 10px 22px rgba(0,0,0,.25)}
   .music-btn:active{transform:translateY(3px)}
   @media (max-width:560px){
-    .challenges{grid-template-columns:1fr 1fr}
+    .challenges{grid-template-columns:1fr}
+    .challenges button{min-height:56px;padding:12px 16px;overflow-wrap:anywhere}
     .card{padding:34px 16px 20px}
-    .nav .name{font-size:1.1rem}
+    .nav{gap:8px;padding:12px 14px}
+    .nav .name{font-size:1.05rem}
+    .nav .stars{font-size:.9rem;padding:6px 12px}
   }
 </style>
 </head>
